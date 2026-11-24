@@ -2,7 +2,7 @@
 
 本工程针对本机演示页 `http://127.0.0.1:8000`，使用 Selenium 驱动页面，使用 OpenCV 和 TensorFlow 处理页面中的三种验证码。浏览器流程从页面读取图片并通过页面自己的控件提交，保留页面已有的 challenge 状态。
 
-目前包含可解释的视觉基线和已训练的文本识别模型。常规 challenge 图片不含答案；本地训练专用接口可生成带标签样本。旋转图的方形边框存在 90° 对称性，代码会报告多个候选角度，不会默认猜一个角度提交。
+目前包含 OpenCV 拼图定位、Hough + CNN 旋转识别和已训练的文本识别模型。常规 challenge 图片不含答案；本地训练专用接口可生成带标签样本。旋转模型会从 Hough 产生的候选角度中选择朝向，并按置信度门槛决定是否拖动。
 
 ## 三类验证码的原理
 
@@ -14,9 +14,18 @@ Selenium 根据拼图块和背景图在页面上的实际位置换算 `piece_top
 
 ### 图片旋转
 
-观察到的图片是放在近白色画布上的旋转方图。程序先从白色背景分出图片区域，再用 Hough 直线检测估计边框方向。方形边框的方向每 90° 重复，因此仅凭边框无法区分四种朝向；结果会列出可落入页面 0–300° 滑块范围的候选值。
+图片放在近白色画布上。OpenCV 从背景边缘估计方框角度，并生成四个相差 90° 的校正候选。正方形边框无法区分这四种朝向，因此 CNN 将原图分别按候选角度旋正，判断哪张候选图处于正向；提交值仍使用 Hough 的候选角度，避免网络直接回归连续角度带来的抖动。旋转图由页面的 CSS `background-image` 提供，Selenium 从该 data URI 读图。拖动到目标位置后，页面在 `pointerup` 时自行验证。
 
-首次校准时可以用 `--dry-run` 查看候选角度，再根据本地页面的控件方向和服务端反馈选定索引。确定正确映射后，使用 `--rotation-candidate-index N` 提交。页面的角度正负约定和服务端容差尚未从服务端源码确认。
+训练器从 `answer.correction` 生成每个候选图的朝向标签，并按旋正后底图的感知哈希分组拆分训练与验证，尽量避免同一底图跨集合。当前采集 1000 张，Hough 候选在 966 张中覆盖真实答案 ±5°；34 张被排除。按源图分组后使用 772 张训练、194 张验证。留出集候选选择准确率为 88.1%，角度 MAE 为 14.76°，±5° 命中率为 88.1%。将 CNN 分差门槛设为 0.40 后，接受 80.9% 的留出样本，其中 99.4% 在 ±5° 内。该验证集只有 194 张，后续应再用新生成样本复核。
+
+默认 CNN 分差门槛为 0.40，Hough 边框置信度门槛为 0.15；低置信度时跳过，不拖动。若要观察每次预测而不提交，使用 `--dry-run`。`--rotation-candidate-index N` 可强制选择 Hough 候选，用于方向映射诊断；正常情况下模型自动选择候选。
+
+```bash
+python -m captcha_solver.collect_rotate --count 1000 --batch-size 50 --output data/rotate
+python -m captcha_solver.train_rotate --labels data/rotate/labels.csv --epochs 30 --batch-size 64
+```
+
+采集器遇到 HTTP 429 时等待 5、10、15……50 秒后重试，最多 10 次；重试仍失败会退出并保留已经保存的图片和标签。训练结果还会写出 `models/rotate/metrics.json` 和 `validation_predictions.csv`，便于检查角度误差和置信度门槛。
 
 ### 文本验证码
 
@@ -76,12 +85,17 @@ python -m captcha_solver.cli --types slide --browser firefox --preview --slide-c
 
 仅选择 `--types slide --preview` 时，程序进入交互模式：等待滑动验证码就绪后才提示按键，不会启动后立即识别；每轮完成后等待拼图图像刷新，再提示开始下一轮。按 Ctrl+C 或关闭 Firefox 会退出。没有 `--preview` 时只识别一轮并退出。滑块拖动释放会触发页面自己的验证；若加 `--dry-run`，则只打印坐标、不拖动。预览模式运行期间 Firefox 会保持打开。
 
-完整默认类型为 `slide,rotate,text`。没有文本模型时，文本卡片会跳过；没有校准旋转索引时，旋转卡片只打印候选角度并跳过。可分别运行单类，避免一个未准备好的模型影响其他类型。
+完整默认类型为 `slide,rotate,text`。没有文本或旋转模型时，相应验证码卡片会跳过。可分别运行单类，避免一个未准备好的模型影响其他类型。
 
 ```bash
-# 先看候选角度；索引从 0 开始，按本机结果校准后再实际提交
-python -m captcha_solver.cli --types rotate --dry-run
-python -m captcha_solver.cli --types rotate --rotation-candidate-index 0
+# 使用 CNN 识别并打印结果，不拖动或提交
+python -m captcha_solver.cli --types rotate --browser firefox --dry-run
+
+# 保持 Firefox 打开；每个新挑战按键后识别，dry-run 时只显示角度、不拖动
+python -m captcha_solver.cli --types rotate --browser firefox --preview --dry-run
+
+# 实际拖动；释放滑块后由页面触发验证
+python -m captcha_solver.cli --types rotate --browser firefox --rotation-confidence 0.40
 
 # 文本模型准备好以后
 python -m captcha_solver.cli --types text --text-model models/text/text_recognizer.keras
@@ -91,6 +105,8 @@ python -m captcha_solver.cli --types text --preview
 ```
 
 预览模式会监控页面加载和文本验证码图片变化；每次检测到新图片都会重新识别，把结果填入输入框，并在旁边显示置信度。低于阈值的结果也会显示，但标记为低置信度。模式不会提交答案，按 Ctrl+C 停止监控。当前 530 条带标签样本的 106 张留出验证集上，字符准确率为 94.7%，整串准确率为 75.5%；这是本地同源验证结果，实际效果仍需用新生成的验证码观察。
+
+旋转 `--preview` 会保持浏览器打开，挑战就绪后等待按键再识别；识别后持续监控旋转图片刷新，并在新挑战出现时再次等待按键。加 `--dry-run` 时只显示角度和置信度，不移动滑块；未加时会拖动并由页面验证。按 Ctrl+C 或关闭 Firefox 退出。
 
 命令会自动从卡片中的 data URI 图片、自然尺寸、滑块和输入控件识别验证码元素。如果页面改了 DOM 结构或控件不再是标准滑块，Selenium 适配器可能需要按新的页面结构更新。
 
@@ -114,6 +130,9 @@ captcha_solver/
   browser.py       Selenium 页面适配与控件操作
   cli.py           运行入口
   vision.py        拼图匹配、旋转候选角估计
+  rotate_model.py  旋转候选四分类 CNN 与推理
+  collect_rotate.py 收集带标签旋转样本
+  train_rotate.py  训练并按底图分组验证旋转 CNN
   text_model.py    文本 CNN、图像预处理与模型加载
   collect_text.py  收集带标签文本样本
   collect_slide.py 收集带标签拼图样本
@@ -121,4 +140,4 @@ captcha_solver/
   train_text.py    训练和保存文本模型
 ```
 
-生成的 `data/` 和 `models/` 默认不纳入版本控制。
+采集图片保存在 `data/`；模型权重、训练指标和验证预测写入 `models/`。本工程已有文本模型随代码库保存；新旋转模型权重当前位于 `models/rotate/rotation_classifier.keras`，可直接供 CLI 使用。原始样本及训练评估 CSV/JSON 适合保留在本机，不需要提交。

@@ -4,6 +4,7 @@ import argparse
 import os
 
 from captcha_solver.browser import CaptchaBrowser
+from captcha_solver.rotate_model import DEFAULT_ROTATE_MODEL, RotateRecognizer
 from captcha_solver.text_model import TextRecognizer
 from captcha_solver.vision import SLIDE_CONFIDENCE_THRESHOLD, SLIDE_X_OFFSET
 
@@ -16,13 +17,26 @@ def main() -> None:
     parser.add_argument("--types", default="slide,rotate,text", help="Comma-separated challenge types")
     parser.add_argument("--text-model", default="models/text/text_recognizer.keras")
     parser.add_argument("--text-vocab", default="models/text/vocab.json")
+    parser.add_argument("--rotate-model", default=DEFAULT_ROTATE_MODEL)
     parser.add_argument(
         "--rotation-candidate-index",
         type=int,
         default=None,
-        help="Choose a locally calibrated candidate index; leave unset to report and skip rotation",
+        help="Force a Hough candidate index for rotation debugging; CNN is used by default",
     )
     parser.add_argument("--confidence", type=float, default=0.70)
+    parser.add_argument(
+        "--rotation-confidence",
+        type=float,
+        default=0.40,
+        help="Minimum CNN score margin for using a rotation prediction",
+    )
+    parser.add_argument(
+        "--rotation-border-confidence",
+        type=float,
+        default=0.15,
+        help="Minimum OpenCV border confidence for using rotation candidates",
+    )
     parser.add_argument(
         "--slide-confidence",
         type=float,
@@ -39,7 +53,7 @@ def main() -> None:
     parser.add_argument(
         "--preview",
         action="store_true",
-        help="Keep text preview or interactive slide recognition open until Ctrl+C or browser close",
+        help="Keep a text, slide, or rotation preview session open until Ctrl+C or browser close",
     )
     args = parser.parse_args()
 
@@ -50,12 +64,23 @@ def main() -> None:
         parser.error("--types must contain one or more of slide, rotate, text")
     if not 0.0 <= args.confidence <= 1.0:
         parser.error("--confidence must be between 0 and 1")
+    if not 0.0 <= args.rotation_confidence <= 1.0:
+        parser.error("--rotation-confidence must be between 0 and 1")
+    if not 0.0 <= args.rotation_border_confidence <= 1.0:
+        parser.error("--rotation-border-confidence must be between 0 and 1")
     if not 0.0 <= args.slide_confidence <= 1.0:
         parser.error("--slide-confidence must be between 0 and 1")
-    if args.preview and selected not in (["text"], ["slide"]):
-        parser.error("--preview requires --types text or slide")
+    if args.preview and selected not in (["text"], ["slide"], ["rotate"]):
+        parser.error("--preview requires exactly one of --types text, slide, or rotate")
     if args.preview and selected == ["text"] and not os.path.isfile(args.text_model):
         parser.error("--preview requires a trained model at {}".format(args.text_model))
+    if (
+        args.preview
+        and selected == ["rotate"]
+        and not os.path.isfile(args.rotate_model)
+        and args.rotation_candidate_index is None
+    ):
+        parser.error("--preview requires a trained model at {}".format(args.rotate_model))
 
     recognizer = None
     if "text" in selected and os.path.isfile(args.text_model):
@@ -64,6 +89,15 @@ def main() -> None:
         print(
             "Text OCR is unavailable until a labeled dataset is trained. "
             "The text card will be skipped."
+        )
+
+    rotation_recognizer = None
+    if "rotate" in selected and os.path.isfile(args.rotate_model):
+        rotation_recognizer = RotateRecognizer.load(args.rotate_model)
+    elif "rotate" in selected and args.rotation_candidate_index is None:
+        print(
+            "Rotation CNN is unavailable until a labeled dataset is trained. "
+            "The rotate card will be skipped."
         )
 
     browser = CaptchaBrowser(args.browser, args.headless)
@@ -77,10 +111,18 @@ def main() -> None:
                         recognizer,
                         confidence_threshold=args.confidence,
                     )
-                else:
+                elif selected == ["slide"]:
                     browser.watch_slide_preview(
                         confidence_threshold=args.slide_confidence,
                         x_offset=args.slide_x_offset,
+                        dry_run=args.dry_run,
+                    )
+                else:
+                    browser.watch_rotate_preview(
+                        rotation_recognizer,
+                        rotation_candidate_index=args.rotation_candidate_index,
+                        confidence_threshold=args.rotation_confidence,
+                        border_confidence_threshold=args.rotation_border_confidence,
                         dry_run=args.dry_run,
                     )
             except KeyboardInterrupt:
@@ -91,8 +133,11 @@ def main() -> None:
                 status = browser.solve(
                     challenge_type,
                     text_recognizer=recognizer,
+                    rotation_recognizer=rotation_recognizer,
                     rotation_candidate_index=args.rotation_candidate_index,
                     confidence_threshold=args.confidence,
+                    rotation_confidence_threshold=args.rotation_confidence,
+                    rotation_border_confidence_threshold=args.rotation_border_confidence,
                     slide_confidence_threshold=args.slide_confidence,
                     slide_x_offset=args.slide_x_offset,
                     dry_run=args.dry_run,

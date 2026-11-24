@@ -15,6 +15,7 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 
 from captcha_solver.text_model import TextRecognizer
+from captcha_solver.rotate_model import RotateRecognizer
 from captcha_solver.vision import (
     SLIDE_CONFIDENCE_THRESHOLD,
     SLIDE_X_OFFSET,
@@ -35,6 +36,12 @@ const isDataImage = (img) => {
   return src.startsWith('data:image/') && img.complete && img.naturalWidth > 0 && visible(img);
 };
 const dataImages = Array.from(document.images).filter(isDataImage);
+const rotateImages = Array.from(document.querySelectorAll('.rotate-image')).filter((el) => {
+  const rect = el.getBoundingClientRect();
+  return visible(el) && rect.width >= 140 && rect.width <= 220 &&
+    rect.height >= 140 && rect.height <= 220 &&
+    /^url\(["']?data:image\//.test(window.getComputedStyle(el).backgroundImage);
+});
 const dimensions = (root) => Array.from(root.querySelectorAll('img')).filter(isDataImage)
   .map((img) => ({w: img.naturalWidth, h: img.naturalHeight}));
 const hasSlider = (root) => Array.from(root.querySelectorAll(
@@ -50,7 +57,12 @@ const matches = (root) => {
            dims.some((d) => d.w <= 80 && d.h <= 80) && hasSlider(root);
   }
   if (type === 'rotate') {
-    return dims.some((d) => d.w >= 140 && d.w <= 220 && d.h >= 140 && d.h <= 220) && hasSlider(root);
+    const hasRotationImage = Array.from(root.querySelectorAll('.rotate-image')).some((el) => {
+      const rect = el.getBoundingClientRect();
+      return visible(el) && rect.width >= 140 && rect.width <= 220 &&
+        rect.height >= 140 && rect.height <= 220;
+    });
+    return hasRotationImage && hasSlider(root);
   }
   if (type === 'text') {
     return dims.some((d) => d.w >= 250 && d.h >= 60 && d.h <= 150) && hasTextInput(root);
@@ -61,8 +73,7 @@ let baseImages = dataImages;
 if (type === 'slide') {
   baseImages = dataImages.filter((img) => img.naturalWidth >= 250 && img.naturalHeight >= 130);
 } else if (type === 'rotate') {
-  baseImages = dataImages.filter((img) => img.naturalWidth >= 140 && img.naturalWidth <= 220 &&
-    img.naturalHeight >= 140 && img.naturalHeight <= 220);
+  baseImages = rotateImages;
 } else if (type === 'text') {
   baseImages = dataImages.filter((img) => img.naturalWidth >= 250 &&
     img.naturalHeight >= 60 && img.naturalHeight <= 150);
@@ -77,6 +88,25 @@ for (const base of baseImages) {
   }
 }
 return null;
+"""
+
+_ROTATE_IMAGE_SCRIPT = r"""
+const visible = (el) => {
+  const style = window.getComputedStyle(el), rect = el.getBoundingClientRect();
+  return !!(el.getClientRects().length && style.display !== 'none' && style.visibility !== 'hidden' &&
+    rect.width > 0 && rect.height > 0);
+};
+const image = Array.from(arguments[0].querySelectorAll('.rotate-image')).find((el) => {
+  const rect = el.getBoundingClientRect();
+  return visible(el) && rect.width >= 140 && rect.width <= 220 &&
+    rect.height >= 140 && rect.height <= 220;
+});
+if (!image) return null;
+const background = window.getComputedStyle(image).backgroundImage;
+const match = background.match(/^url\(["']?(data:image\/[^"')]+)["']?\)$/);
+if (!match) return null;
+const rect = image.getBoundingClientRect();
+return {src: match[1], render_width: rect.width, render_height: rect.height};
 """
 
 _TEXT_FINGERPRINT_SCRIPT = r"""
@@ -109,6 +139,23 @@ for (let index = 0; index < sources.length; index += 1) {
   hash = Math.imul(hash ^ sources.charCodeAt(index), 16777619);
 }
 return [sources.length, hash >>> 0].join(':');
+"""
+
+_ROTATE_FINGERPRINT_SCRIPT = r"""
+const image = Array.from(document.querySelectorAll('.rotate-image')).find((el) => {
+  const rect = el.getBoundingClientRect(), style = window.getComputedStyle(el);
+  return !!(el.getClientRects().length && style.display !== 'none' && style.visibility !== 'hidden' &&
+    rect.width >= 140 && rect.width <= 220 && rect.height >= 140 && rect.height <= 220);
+});
+if (!image) return null;
+const source = window.getComputedStyle(image).backgroundImage;
+if (!source.startsWith('url("data:image/') && !source.startsWith("url('data:image/") &&
+    !source.startsWith('url(data:image/')) return null;
+let hash = 2166136261;
+for (let index = 0; index < source.length; index += 1) {
+  hash = Math.imul(hash ^ source.charCodeAt(index), 16777619);
+}
+return [Math.round(performance.timeOrigin), source.length, hash >>> 0].join(':');
 """
 
 
@@ -194,7 +241,9 @@ class CaptchaBrowser:
         except WebDriverException:
             return False
 
-    def _wait_for_any_key(self, prompt: str, poll_interval: float) -> bool:
+    def _wait_for_any_key(
+        self, prompt: str, poll_interval: float, exit_label: str = "滑块识别"
+    ) -> bool:
         """Wait for one key while still noticing if the user closes Firefox."""
         sys.stdout.write(prompt)
         sys.stdout.flush()
@@ -213,7 +262,7 @@ class CaptchaBrowser:
         try:
             while True:
                 if not self._browser_connected():
-                    print("\nFirefox 已关闭，停止滑块识别。")
+                    print("\nFirefox 已关闭，停止{}。".format(exit_label))
                     return False
                 ready, _, _ = select.select([sys.stdin], [], [], poll_interval)
                 if not ready:
@@ -233,6 +282,20 @@ class CaptchaBrowser:
         while self._browser_connected():
             try:
                 fingerprint = self.driver.execute_script(_SLIDE_FINGERPRINT_SCRIPT)
+            except WebDriverException:
+                if not self._browser_connected():
+                    return None
+                time.sleep(poll_interval)
+                continue
+            if fingerprint:
+                return fingerprint
+            time.sleep(poll_interval)
+        return None
+
+    def _wait_for_rotate_fingerprint(self, poll_interval: float) -> Optional[str]:
+        while self._browser_connected():
+            try:
+                fingerprint = self.driver.execute_script(_ROTATE_FINGERPRINT_SCRIPT)
             except WebDriverException:
                 if not self._browser_connected():
                     return None
@@ -314,12 +377,94 @@ class CaptchaBrowser:
                 print("Firefox 已关闭，停止滑块识别。")
                 return
 
+    def watch_rotate_preview(
+        self,
+        rotation_recognizer: Optional[RotateRecognizer],
+        rotation_candidate_index: Optional[int] = None,
+        confidence_threshold: float = 0.40,
+        border_confidence_threshold: float = 0.15,
+        dry_run: bool = False,
+        poll_interval: float = 0.5,
+    ) -> None:
+        """Wait for a key per rotation challenge and monitor image refreshes."""
+        print("等待页面中的旋转验证码就绪……")
+        fingerprint = self._wait_for_rotate_fingerprint(poll_interval)
+        if not fingerprint:
+            print("Firefox 已关闭，停止旋转识别。")
+            return
+
+        print("旋转验证码已就绪；不会自动开始识别。")
+        while True:
+            if not self._wait_for_any_key(
+                "按任意键开始本轮旋转识别（Ctrl+C 退出）：",
+                poll_interval,
+                exit_label="旋转识别",
+            ):
+                if self._browser_connected():
+                    print("收到退出键，停止旋转识别。")
+                return
+
+            current_fingerprint = self._wait_for_rotate_fingerprint(poll_interval)
+            if not current_fingerprint:
+                print("Firefox 已关闭，停止旋转识别。")
+                return
+            if current_fingerprint != fingerprint:
+                fingerprint = current_fingerprint
+                print("检测到新的旋转挑战，开始识别。")
+
+            try:
+                status = self.solve(
+                    "rotate",
+                    rotation_recognizer=rotation_recognizer,
+                    rotation_candidate_index=rotation_candidate_index,
+                    rotation_confidence_threshold=confidence_threshold,
+                    rotation_border_confidence_threshold=border_confidence_threshold,
+                    dry_run=dry_run,
+                )
+            except WebDriverException:
+                if not self._browser_connected():
+                    print("Firefox 已关闭，停止旋转识别。")
+                    return
+                status = "error: Selenium 与页面交互失败"
+            except Exception as exc:
+                status = "error: {}".format(exc)
+            print("rotate: {}".format(status))
+
+            if dry_run:
+                print("dry-run 未拖动滑块；如需下一轮，请在 Firefox 中刷新挑战。")
+            print("等待旋转挑战刷新……")
+            while self._browser_connected():
+                try:
+                    refreshed_fingerprint = self.driver.execute_script(
+                        _ROTATE_FINGERPRINT_SCRIPT
+                    )
+                except WebDriverException:
+                    if not self._browser_connected():
+                        break
+                    time.sleep(poll_interval)
+                    continue
+                if refreshed_fingerprint and refreshed_fingerprint != fingerprint:
+                    fingerprint = refreshed_fingerprint
+                    print("检测到旋转挑战已刷新。")
+                    break
+                time.sleep(poll_interval)
+            else:
+                print("Firefox 已关闭，停止旋转识别。")
+                return
+
+            if not self._browser_connected():
+                print("Firefox 已关闭，停止旋转识别。")
+                return
+
     def solve(
         self,
         challenge_type: str,
         text_recognizer: Optional[TextRecognizer] = None,
+        rotation_recognizer: Optional[RotateRecognizer] = None,
         rotation_candidate_index: Optional[int] = None,
         confidence_threshold: float = 0.70,
+        rotation_confidence_threshold: float = 0.40,
+        rotation_border_confidence_threshold: float = 0.15,
         slide_confidence_threshold: float = SLIDE_CONFIDENCE_THRESHOLD,
         slide_x_offset: int = SLIDE_X_OFFSET,
         dry_run: bool = False,
@@ -372,11 +517,11 @@ class CaptchaBrowser:
             )
 
         if challenge_type == "rotate":
-            image = self._select_image(
-                images,
-                lambda item: 140 <= item["width"] <= 220 and 140 <= item["height"] <= 220,
-            )
-            result = estimate_rotation_candidates(decode_image_data(image["src"]))
+            image = self.driver.execute_script(_ROTATE_IMAGE_SCRIPT, card)
+            if not image:
+                raise RuntimeError("Could not read the rotation image from its CSS background")
+            pixels = decode_image_data(image["src"])
+            result = estimate_rotation_candidates(pixels)
             print(
                 "rotate: border orientation={:.1f}°, candidates={}°, confidence={:.3f}".format(
                     result.border_orientation_deg,
@@ -385,19 +530,36 @@ class CaptchaBrowser:
                     result.confidence,
                 )
             )
-            if rotation_candidate_index is None:
-                return "skipped: choose a calibrated --rotation-candidate-index"
-            if not 0 <= rotation_candidate_index < len(result.correction_candidates_deg):
-                return "skipped: rotation candidate index is out of range"
-            if result.confidence < confidence_threshold:
+            if result.confidence < rotation_border_confidence_threshold:
                 return "skipped: uncertain rotation border estimate"
-            correction = result.correction_candidates_deg[rotation_candidate_index]
+            if rotation_candidate_index is not None:
+                if not 0 <= rotation_candidate_index < len(result.correction_candidates_deg):
+                    return "skipped: rotation candidate index is out of range"
+                correction = result.correction_candidates_deg[rotation_candidate_index]
+            elif rotation_recognizer is not None:
+                prediction = rotation_recognizer.predict(pixels, result)
+                print(
+                    "rotate: CNN correction={:.1f}°, confidence={:.3f}, candidate scores={}".format(
+                        prediction.correction_deg,
+                        prediction.confidence,
+                        ", ".join("{:.3f}".format(score) for score in prediction.candidate_scores),
+                    )
+                )
+                if prediction.confidence < rotation_confidence_threshold:
+                    return "skipped: rotation CNN confidence below threshold"
+                correction = prediction.correction_deg
+            else:
+                return "skipped: train a rotation CNN first"
             ratio = correction / 300.0
             if not dry_run:
                 self._move_slider(card, ratio)
-                self._submit(card)
+                # The rotate card validates the correction on pointerup.
                 self._print_card_result(card)
-            return "dry-run: rotation candidate {:.1f}°".format(correction) if dry_run else "submitted rotation candidate"
+            return (
+                "dry-run: rotation correction {:.1f}°".format(correction)
+                if dry_run
+                else "dragged rotation slider; page verification is triggered on release"
+            )
 
         if challenge_type == "text":
             if text_recognizer is None:
