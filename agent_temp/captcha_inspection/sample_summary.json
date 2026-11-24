@@ -1,0 +1,49 @@
+{
+  "slide": {
+    "captcha_type": "slide",
+    "hint": "按住滑块向右拖动",
+    "width": 320,
+    "height": 180,
+    "background_image": {
+      "file": "slide_background_image.jpg",
+      "bytes": 20944,
+      "size": [
+        320,
+        180
+      ]
+    },
+    "piece_image": {
+      "file": "slide_piece_image.png",
+      "bytes": 6599,
+      "size": [
+        46,
+        46
+      ]
+    }
+  },
+  "rotate": {
+    "captcha_type": "rotate",
+    "hint": "拖动滑块使图片转正",
+    "image_data": {
+      "file": "rotate_image_data.jpg",
+      "bytes": 15461,
+      "size": [
+        180,
+        180
+      ]
+    },
+    "show_indicator": false
+  },
+  "text": {
+    "captcha_type": "text",
+    "hint": "请输入图片中的字符",
+    "image_data": {
+      "file": "text_image_data.png",
+      "bytes": 24624,
+      "size": [
+        320,
+        112
+      ]
+    }
+  }
+}
