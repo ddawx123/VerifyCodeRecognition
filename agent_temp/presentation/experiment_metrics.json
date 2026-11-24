@@ -1,0 +1,118 @@
+{
+  "system": {
+    "python": "3.9.6",
+    "platform": "macOS-26.3.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm",
+    "opencv": "4.11.0",
+    "tensorflow": "2.15.1",
+    "visible_gpus": []
+  },
+  "slide": {
+    "labeled_images": 500,
+    "calibration_images": 50,
+    "validation_images": 450,
+    "mae_px": 0.2577777777777778,
+    "median_error_px": 0.0,
+    "p95_error_px": 0.0,
+    "max_error_px": 98,
+    "within_1px": 0.9822222222222222,
+    "within_3px": 0.9977777777777778,
+    "within_5px": 0.9977777777777778,
+    "confidence_045_coverage": 0.9244444444444444,
+    "confidence_045_accepted_within_3px": 1.0,
+    "latency": {
+      "mean_ms": 1.2665866511111021,
+      "median_ms": 1.2500414999996323,
+      "p95_ms": 1.4489222500002172
+    }
+  },
+  "text": {
+    "labeled_images": 530,
+    "training_images": 424,
+    "validation_images": 106,
+    "text_length": 5,
+    "alphabet_size": 36,
+    "character_accuracy": 0.9471698113207547,
+    "sequence_accuracy": 0.7547169811320755,
+    "latency": {
+      "mean_ms": 19.55534083018874,
+      "median_ms": 19.33477050000043,
+      "p95_ms": 22.050103750000048
+    }
+  },
+  "rotate": {
+    "labeled_images": 1000,
+    "candidate_supported_images": 966,
+    "candidate_coverage": 0.966,
+    "source_groups": 751,
+    "training_images": 772,
+    "validation_images": 194,
+    "epochs_completed": 22,
+    "input_size": 96,
+    "classes": 4,
+    "selection_accuracy": 0.8814432989690721,
+    "confidence_threshold": 0.4,
+    "threshold_coverage": 0.8092783505154639,
+    "threshold_accepted_within_5deg": 0.9936305732484076,
+    "latency": {
+      "mean_ms": 19.379992505154636,
+      "median_ms": 18.16579199999957,
+      "p95_ms": 27.143965999999775
+    }
+  },
+  "rotation_training_metrics": {
+    "sample_count": 194,
+    "per_view_accuracy": 0.8646907216494846,
+    "candidate_selection_accuracy": 0.8814432989690721,
+    "angle_mae_deg": 14.759793281555176,
+    "angle_p95_deg": 91.35,
+    "within_3deg": 0.8711340206185567,
+    "within_5deg": 0.8814432989690721,
+    "confidence_thresholds": {
+      "0.1": {
+        "coverage": 0.9278350515463918,
+        "within_3deg": 0.9166666666666666,
+        "within_5deg": 0.9277777777777778
+      },
+      "0.15": {
+        "coverage": 0.8814432989690721,
+        "within_3deg": 0.9473684210526315,
+        "within_5deg": 0.9590643274853801
+      },
+      "0.2": {
+        "coverage": 0.865979381443299,
+        "within_3deg": 0.9583333333333334,
+        "within_5deg": 0.9702380952380952
+      },
+      "0.25": {
+        "coverage": 0.8556701030927835,
+        "within_3deg": 0.963855421686747,
+        "within_5deg": 0.9759036144578314
+      },
+      "0.3": {
+        "coverage": 0.8556701030927835,
+        "within_3deg": 0.963855421686747,
+        "within_5deg": 0.9759036144578314
+      },
+      "0.4": {
+        "coverage": 0.8092783505154639,
+        "within_3deg": 0.9808917197452229,
+        "within_5deg": 0.9936305732484076
+      }
+    },
+    "labels_csv": "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/data/rotate/labels.csv",
+    "model_path": "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/models/rotate/rotation_classifier.keras",
+    "labeled_images": 1000,
+    "candidate_supported_images": 966,
+    "candidate_excluded_images": 34,
+    "source_groups": 751,
+    "train_source_images": 772,
+    "validation_source_images": 194,
+    "candidate_tolerance_deg": 5.0,
+    "phash_distance": 6,
+    "epochs_completed": 22,
+    "image_size": 96
+  },
+  "latency_note": "Warm model, preloaded images; includes per-sample image preprocessing and model inference, excludes browser/network startup."
+}
