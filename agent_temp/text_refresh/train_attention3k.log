@@ -1,0 +1,44 @@
+Profile strong_noise_attention3k: 3000 samples, length 5, 31 classes.
+/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+TensorFlow visible GPUs: ['/physical_device:GPU:0']
+Training on 2700 labeled images; validating on 300; testing on 600; sequence length 5.
+Epoch 1/100
+169/169 - 52s - loss: 3.4522 - character_accuracy: 0.0305 - sequence_accuracy: 0.0000e+00 - val_loss: 3.4338 - val_character_accuracy: 0.0380 - val_sequence_accuracy: 0.0000e+00 - lr: 0.0010 - 52s/epoch - 306ms/step
+Epoch 2/100
+Traceback (most recent call last):
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 197, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/captcha_solver/retrain_text.py", line 311, in <module>
+    main()
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/captcha_solver/retrain_text.py", line 304, in main
+    run_profile(args)
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/captcha_solver/retrain_text.py", line 188, in run_profile
+    metrics = train(
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/captcha_solver/train_text.py", line 178, in train
+    history = model.fit(
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/keras/src/utils/traceback_utils.py", line 65, in error_handler
+    return fn(*args, **kwargs)
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/keras/src/engine/training.py", line 1807, in fit
+    tmp_logs = self.train_function(iterator)
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/util/traceback_utils.py", line 150, in error_handler
+    return fn(*args, **kwargs)
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/eager/polymorphic_function/polymorphic_function.py", line 832, in __call__
+    result = self._call(*args, **kwds)
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/eager/polymorphic_function/polymorphic_function.py", line 868, in _call
+    return tracing_compilation.call_function(
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/eager/polymorphic_function/tracing_compilation.py", line 139, in call_function
+    return function._call_flat(  # pylint: disable=protected-access
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/eager/polymorphic_function/concrete_function.py", line 1323, in _call_flat
+    return self._inference_function.call_preflattened(args)
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/eager/polymorphic_function/atomic_function.py", line 216, in call_preflattened
+    flat_outputs = self.call_flat(*args)
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/eager/polymorphic_function/atomic_function.py", line 251, in call_flat
+    outputs = self._bound_context.call_function(
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/eager/context.py", line 1486, in call_function
+    outputs = execute.execute(
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/eager/execute.py", line 53, in quick_execute
+    tensors = pywrap_tfe.TFE_Py_Execute(ctx._handle, device_name, op_name,
+KeyboardInterrupt

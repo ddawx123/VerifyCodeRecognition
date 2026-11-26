@@ -1,0 +1,40 @@
+{
+  "profile": "low_high_random_len5_v1",
+  "run_id": "20261126_014138_023400",
+  "created_at": "2026-11-26T02:04:13+08:00",
+  "config_note": "backend=v1; length=5; alphabet=31; random low/high interference",
+  "source_labels": {
+    "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/data/text_profiles/low_high_random_len5_v1/labels.csv": 6000
+  },
+  "test_source_labels": {},
+  "length_groups": [
+    {
+      "text_length": 5,
+      "samples": 6000,
+      "alphabet": "2345678ABCDEFGHJKLMNPQRSTUVWXYZ"
+    }
+  ],
+  "models": [
+    {
+      "text_length": 5,
+      "alphabet": "2345678ABCDEFGHJKLMNPQRSTUVWXYZ",
+      "model": "models/text_profiles/low_high_random_len5_v1/20261126_014138_023400/length_5/text_recognizer.keras",
+      "vocabulary": "models/text_profiles/low_high_random_len5_v1/20261126_014138_023400/length_5/vocab.json",
+      "metrics": "models/text_profiles/low_high_random_len5_v1/20261126_014138_023400/length_5/metrics.json",
+      "test": {
+        "samples": 1200,
+        "character_accuracy": 0.956,
+        "sequence_accuracy": 0.8083333333333333
+      }
+    }
+  ],
+  "training": {
+    "epochs_max": 100,
+    "batch_size": 16,
+    "validation_fraction": 0.1,
+    "test_fraction": 0.2,
+    "test_labels": null,
+    "initial_model": null,
+    "seed": 31
+  }
+}

@@ -22,23 +22,62 @@
     "confidence_045_coverage": 0.9244444444444444,
     "confidence_045_accepted_within_3px": 1.0,
     "latency": {
-      "mean_ms": 1.2665866511111021,
-      "median_ms": 1.2500414999996323,
-      "p95_ms": 1.4489222500002172
+      "mean_ms": 1.1625270288888787,
+      "median_ms": 1.1457710000002397,
+      "p95_ms": 1.3087980999999747
     }
   },
   "text": {
-    "labeled_images": 530,
-    "training_images": 424,
-    "validation_images": 106,
+    "labeled_images": 3000,
+    "training_images": 3000,
+    "validation_images": 600,
     "text_length": 5,
-    "alphabet_size": 36,
-    "character_accuracy": 0.9471698113207547,
-    "sequence_accuracy": 0.7547169811320755,
+    "alphabet_size": 31,
+    "character_accuracy": 0.911,
+    "sequence_accuracy": 0.625,
+    "fresh_test_samples": 600,
+    "accuracy_source": "data/text_profiles/strong_noise_ctc_test/labels.csv",
+    "comparison": {
+      "mixed_baseline": {
+        "character_accuracy": 0.814,
+        "sequence_accuracy": 0.358
+      },
+      "strong_noise_single": {
+        "character_accuracy": 0.903,
+        "sequence_accuracy": 0.598
+      },
+      "strong_noise_ensemble": {
+        "character_accuracy": 0.911,
+        "sequence_accuracy": 0.625
+      }
+    },
+    "low_style_reference": {
+      "samples": 106,
+      "character_accuracy": 0.9830188679245283,
+      "sequence_accuracy": 0.9245283018867925,
+      "note": "Older low-style holdout; not directly comparable with the fresh strong-noise test."
+    },
+    "training": {
+      "member_a": {
+        "training": 2160,
+        "validation": 240,
+        "epochs": 67
+      },
+      "member_b": {
+        "training": 2700,
+        "validation": 300,
+        "epochs": 66,
+        "best_epoch": 46
+      },
+      "selection_metric": "validation exact-sequence accuracy",
+      "device": "Apple A18 Pro Metal",
+      "training_seconds_member_b": 749.8,
+      "ensemble": "mean of per-character class probabilities"
+    },
     "latency": {
-      "mean_ms": 19.55534083018874,
-      "median_ms": 19.33477050000043,
-      "p95_ms": 22.050103750000048
+      "mean_ms": 22.440451066666654,
+      "median_ms": 22.15375049999979,
+      "p95_ms": 24.581302100000087
     }
   },
   "rotate": {
@@ -56,9 +95,9 @@
     "threshold_coverage": 0.8092783505154639,
     "threshold_accepted_within_5deg": 0.9936305732484076,
     "latency": {
-      "mean_ms": 19.379992505154636,
-      "median_ms": 18.16579199999957,
-      "p95_ms": 27.143965999999775
+      "mean_ms": 18.30130824742272,
+      "median_ms": 18.150291500000026,
+      "p95_ms": 19.899791449999068
     }
   },
   "rotation_training_metrics": {

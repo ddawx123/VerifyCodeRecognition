@@ -30,7 +30,7 @@ def prepare_text_image(image: np.ndarray) -> np.ndarray:
     return np.ascontiguousarray(resized, dtype=np.uint8)
 
 
-def build_model(num_characters: int, text_length: int):
+def build_model(num_characters: int, text_length: int, learning_rate: float = 1e-3):
     """Create a compact CNN with one classification head per character slot."""
     import tensorflow as tf
 
@@ -55,12 +55,12 @@ def build_model(num_characters: int, text_length: int):
     def sequence_accuracy(y_true, y_pred):
         y_true = tf.cast(y_true, tf.int32)
         predicted = tf.argmax(y_pred, axis=-1, output_type=tf.int32)
-        return tf.reduce_mean(
-            tf.cast(tf.reduce_all(tf.equal(y_true, predicted), axis=-1), tf.float32)
-        )
+        # Return one value per sample so Keras can aggregate uneven batches
+        # correctly. Returning a batch mean here overweights the final batch.
+        return tf.cast(tf.reduce_all(tf.equal(y_true, predicted), axis=-1), tf.float32)
 
     model.compile(
-        optimizer=tf.keras.optimizers.legacy.Adam(learning_rate=1e-3),
+        optimizer=tf.keras.optimizers.legacy.Adam(learning_rate=learning_rate),
         loss=tf.keras.losses.SparseCategoricalCrossentropy(),
         metrics=[
             tf.keras.metrics.SparseCategoricalAccuracy(name="character_accuracy"),
@@ -71,19 +71,29 @@ def build_model(num_characters: int, text_length: int):
 
 
 class TextRecognizer:
-    def __init__(self, model, alphabet: str, text_length: int):
+    def __init__(self, model, alphabet: str, text_length: int, architecture: str = "fixed"):
         self.model = model
         self.alphabet = alphabet
         self.text_length = text_length
+        self.architecture = architecture
 
     @classmethod
     def load(cls, model_path: str, vocabulary_path: str) -> "TextRecognizer":
+        """Load one model or average predictions from compatible model paths."""
         import tensorflow as tf
 
-        if not os.path.isfile(model_path):
+        model_paths = (
+            [os.fspath(model_path)]
+            if isinstance(model_path, (str, os.PathLike))
+            else [os.fspath(path) for path in model_path]
+        )
+        if not model_paths:
+            raise ValueError("At least one text model path is required")
+        missing_paths = [path for path in model_paths if not os.path.isfile(path)]
+        if missing_paths:
             raise FileNotFoundError(
                 "No trained text model exists at {}. Collect and label samples, "
-                "then run `python -m captcha_solver.train_text`.".format(model_path)
+                "then run `python -m captcha_solver.train_text`.".format(missing_paths[0])
             )
         if not os.path.isfile(vocabulary_path):
             raise FileNotFoundError(
@@ -94,9 +104,88 @@ class TextRecognizer:
         alphabet = metadata.get("alphabet", "")
         if not alphabet:
             raise ValueError("Vocabulary file has no alphabet")
-        model = tf.keras.models.load_model(model_path, compile=False)
+        models = [
+            tf.keras.models.load_model(path, compile=False) for path in model_paths
+        ]
+        model = models[0]
+        declared_architecture = metadata.get("architecture", "fixed")
+        if declared_architecture not in ("fixed", "ensemble"):
+            raise ValueError(
+                "Unknown text model architecture: {}".format(declared_architecture)
+            )
+        is_saved_ensemble = getattr(model, "name", "") == "captcha_text_ensemble"
+        architecture = "ensemble" if len(models) > 1 or is_saved_ensemble else "fixed"
+        if len(models) > 1:
+            expected_input_shape = model.input_shape
+            expected_output_shape = model.output_shape
+            for index, member in enumerate(models[1:], start=2):
+                if member.input_shape != expected_input_shape:
+                    raise ValueError(
+                        "Ensemble model {} has input shape {}; expected {}".format(
+                            model_paths[index - 1], member.input_shape, expected_input_shape
+                        )
+                    )
+                if member.output_shape != expected_output_shape:
+                    raise ValueError(
+                        "Ensemble model {} has output shape {}; expected {}".format(
+                            model_paths[index - 1], member.output_shape, expected_output_shape
+                        )
+                    )
+            inputs = tf.keras.Input(
+                shape=expected_input_shape[1:],
+                dtype=model.input.dtype,
+                name="captcha_rgb",
+            )
+            outputs = []
+            for index, member in enumerate(models, start=1):
+                member._name = "text_model_member_{}".format(index)
+                outputs.append(member(inputs, training=False))
+            model = tf.keras.Model(
+                inputs,
+                tf.keras.layers.Average(name="mean_character_probabilities")(outputs),
+                name="captcha_text_ensemble",
+            )
+            architecture = "ensemble"
         text_length = int(metadata.get("text_length", model.output_shape[1]))
-        return cls(model, alphabet, text_length)
+        for path in model_paths:
+            sibling_vocabulary = os.path.join(os.path.dirname(path), "vocab.json")
+            if os.path.isfile(sibling_vocabulary):
+                with open(sibling_vocabulary, "r", encoding="utf-8") as stream:
+                    sibling_metadata = json.load(stream)
+                sibling_alphabet = sibling_metadata.get("alphabet")
+                sibling_length = sibling_metadata.get("text_length")
+                if sibling_alphabet and sibling_alphabet != alphabet:
+                    raise ValueError(
+                        "Model {} uses a different character order than {}".format(
+                            path, vocabulary_path
+                        )
+                    )
+                if sibling_length and int(sibling_length) != text_length:
+                    raise ValueError(
+                        "Model {} has text length {}, not {}".format(
+                            path, sibling_length, text_length
+                        )
+                    )
+        if len(model.output_shape) != 3:
+            raise ValueError(
+                "Text model must return (batch, length, classes); got {}".format(
+                    model.output_shape
+                )
+            )
+        expected_classes = len(alphabet)
+        if int(model.output_shape[1]) != text_length:
+            raise ValueError(
+                "Model output length {} does not match vocabulary length {}".format(
+                    model.output_shape[1], text_length
+                )
+            )
+        if int(model.output_shape[2]) != expected_classes:
+            raise ValueError(
+                "Model has {} output classes but vocabulary has {} characters".format(
+                    model.output_shape[2], expected_classes
+                )
+            )
+        return cls(model, alphabet, text_length, architecture=architecture)
 
     def predict(self, image: np.ndarray) -> Tuple[str, float]:
         tensor = np.expand_dims(prepare_text_image(image), axis=0)

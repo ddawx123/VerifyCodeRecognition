@@ -1,0 +1,29 @@
+{
+  "alphabet": "2345678ABCDEFGHJKLMNPQRSTUVWXYZ",
+  "text_length": 5,
+  "training_samples": 2160,
+  "validation_samples": 240,
+  "test_samples": 600,
+  "test_kind": "external_labels_csv",
+  "epochs_requested": 100,
+  "epochs_completed": 67,
+  "best_epoch": 55,
+  "best_validation_loss": 0.2289534956216812,
+  "validation": {
+    "samples": 240,
+    "character_accuracy": 0.9025,
+    "sequence_accuracy": 0.5916666666666667
+  },
+  "test": {
+    "samples": 600,
+    "character_accuracy": 0.8963333333333333,
+    "sequence_accuracy": 0.58
+  },
+  "training_seconds": 705.0515871047974,
+  "learning_rate": 0.001,
+  "initial_model": null,
+  "test_labels_csv": "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/data/text_profiles/strong_noise_3k/prepared/test_labels_length_5.csv",
+  "initialized_layers": [],
+  "skipped_layers": [],
+  "seed": 36
+}

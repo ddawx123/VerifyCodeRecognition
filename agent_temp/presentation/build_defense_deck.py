@@ -11,6 +11,7 @@ import math
 import os
 import sys
 import zipfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/verifycode-matplotlib-cache")
@@ -28,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 RENDER_DIR = HERE / "rendered"
 CHART_DIR = HERE / "charts"
-PPTX_PATH = ROOT / "验证码识别系统_实验课题答辩.pptx"
+PPTX_PATH = ROOT / "presentation.pptx"
 METRICS_PATH = HERE / "experiment_metrics.json"
 FONT_PATH = "/System/Library/Fonts/Hiragino Sans GB.ttc"
 CN = FontProperties(fname=FONT_PATH)
@@ -298,9 +299,11 @@ def load_rotation_example():
 
 
 def load_text_example():
-    rows = read_csv(ROOT / "data/text/labels.csv")
+    rows = read_csv(ROOT / "agent_temp/text_refresh/combined3k/train_labels.csv")
     row = next(row for row in rows if text_field(row, "text"))
-    path = ROOT / "data/text" / row["filename"]
+    path = Path(row["filename"])
+    if not path.is_absolute():
+        path = ROOT / path
     image = cv2.imread(str(path), cv2.IMREAD_COLOR)
     return rgba_to_rgb(image), text_field(row, "text").upper()
 
@@ -346,7 +349,7 @@ def slide_02():
     s = SlideCanvas(2, "研究问题：三类挑战对应三种视觉任务", "问题定义")
     cards = [
         (0.72, "01", "滑动拼图", "位置估计", "暗化缺口与纹理背景下，\n能否稳定定位拼图块？", "OpenCV 边缘模板匹配", COLORS["teal"], COLORS["pale_teal"]),
-        (5.52, "02", "文本验证码", "字符序列识别", "固定长度字符图，能否由 CNN\n直接解码为字符序列？", "5 位 · 36 类字符", COLORS["blue"], COLORS["pale_blue"]),
+        (5.52, "02", "文本验证码", "字符序列识别", "固定长度字符图，能否由 CNN\n直接解码为字符序列？", "5 位 · 31 类字符", COLORS["blue"], COLORS["pale_blue"]),
         (10.32, "03", "图片旋转", "朝向判别", "方形边框存在 90° 对称，\n如何消除朝向歧义？", "Hough + 四分类 CNN", COLORS["orange"], COLORS["pale_orange"]),
     ]
     for x, number, name, task, question, method, color, pale in cards:
@@ -408,8 +411,8 @@ def slide_04(metrics):
     ax = s.chart_axes(0.92, 2.00, 6.50, 4.72)
     bars = ax.barh(labels, totals, color=colors, height=0.52)
     ax.invert_yaxis()
-    ax.set_xlim(0, 1120)
-    ax.set_xlabel("带标签样本数", fontproperties=CN, fontsize=11, color=COLORS["muted"])
+    ax.set_xlim(0, 3400)
+    ax.set_xlabel("文本为高干扰训练池样本数；其余为任务标注样本数", fontproperties=CN, fontsize=9, color=COLORS["muted"])
     setup_plot(ax)
     for bar, value in zip(bars, totals):
         ax.text(value + 18, bar.get_y() + bar.get_height() / 2, str(value), va="center", fontsize=12, color=COLORS["ink"], fontweight="bold")
@@ -423,7 +426,7 @@ def slide_04(metrics):
         s.txt(x, 2.65, label, 10, COLORS["muted"], weight="bold")
     s.line(8.25, 2.98, 14.65, 2.98, color=COLORS["line"], lw=1)
     rows = [
-        ("文本", "530 · 5 位", "424 / 106", "整串准确率", COLORS["blue"]),
+        ("文本", "3,000 · 5位/31类", "2,700 / 300", "600 张外测", COLORS["blue"]),
         ("滑块", "500 · 320×180", "50 校准 / 450 留出", "误差 px", COLORS["teal"]),
         ("旋转", "1000 · 180×180", "772 / 194 分组", "角度 ±5°", COLORS["orange"]),
     ]
@@ -435,8 +438,8 @@ def slide_04(metrics):
         s.txt(11.40, y, split, 10, COLORS["ink"])
         s.txt(13.40, y, result, 10, color, weight="bold")
         s.line(8.25, y + 0.62, 14.65, y + 0.62, color="#EDF1F4", lw=0.7)
-    s.txt(8.25, 6.33, "旋转集按旋正底图感知哈希分组，避免近重复底图跨训练 / 验证集。", 10, COLORS["muted"])
-    s.txt(8.25, 6.69, "样本由本地内部训练接口生成，标签为服务端答案。", 10, COLORS["muted"])
+    s.txt(8.25, 6.33, "文本集另训练 2,160/240 的独立成员；两成员在同一组 600 张新图评估。", 10, COLORS["muted"])
+    s.txt(8.25, 6.69, "旋转集按底图感知哈希分组；各任务标签由本地训练接口提供。", 10, COLORS["muted"])
     s.box(0.76, 7.48, 14.21, 0.53, COLORS["pale_teal"], edge=COLORS["pale_teal"], radius=0.12, lw=0)
     s.txt(1.02, 7.61, "评估原则：训练标签来自接口；拆分策略按任务确定；旋转重点报告准确率与拒识覆盖率。", 12, COLORS["navy"], weight="bold")
     return s
@@ -521,20 +524,21 @@ def slide_06(metrics, slide_eval):
 
 
 def slide_07(metrics, text_example):
-    s = SlideCanvas(7, "文本验证码：CNN 学习字符局部特征与顺序", "方法二 · 文本 CNN")
+    s = SlideCanvas(7, "文本模型迭代：强化干扰下优化整串准确率", "方法二 · 文本 CNN")
     s.box(0.76, 1.80, 4.54, 5.58, "#FFFFFF", edge=COLORS["line"], radius=0.16, lw=1)
-    s.txt(1.02, 2.08, "训练样本示例", 14, COLORS["navy"], weight="bold")
+    s.txt(1.02, 2.08, "当前强干扰样本", 14, COLORS["navy"], weight="bold")
     s.image(text_example[0], 1.05, 2.58, 3.92, 1.50, border="#D6E0E7")
     s.txt(1.06, 4.35, "标签：{}".format(text_example[1]), 13, COLORS["blue"], weight="bold")
-    s.txt(1.06, 4.90, "输入 320×112 RGB", 11, COLORS["muted"])
-    s.txt(1.06, 5.35, "训练 / 验证：424 / 106", 11, COLORS["muted"])
-    s.txt(1.06, 5.82, "字符集：0–9、A–Z（36 类）", 11, COLORS["muted"])
-    s.txt(1.06, 6.34, "整串全对要求 5 个位置同时正确。", 10, COLORS["muted"])
+    s.txt(1.06, 4.90, "输入 320×112 · 固定 5 位", 11, COLORS["muted"])
+    s.txt(1.06, 5.35, "31 类；波纹线 + 彩色干扰点", 10, COLORS["muted"])
+    s.txt(1.06, 5.82, "成员拆分：2,160/240；2,700/300", 10, COLORS["muted"])
+    s.txt(1.06, 6.34, "独立强干扰测试：600 张", 11, COLORS["muted"])
+    s.txt(1.06, 6.78, "A18 Pro Metal 训练；最佳 epoch 46", 10, COLORS["muted"])
 
-    s.box(5.56, 1.80, 9.41, 3.30, "#FFFFFF", edge=COLORS["line"], radius=0.16, lw=1)
-    s.txt(5.88, 2.08, "模型结构（字符位置保序）", 14, COLORS["navy"], weight="bold")
+    s.box(5.56, 1.80, 9.41, 3.05, "#FFFFFF", edge=COLORS["line"], radius=0.16, lw=1)
+    s.txt(5.88, 2.08, "固定长度 CNN：保留字符位置顺序", 14, COLORS["navy"], weight="bold")
     xs = [5.92, 7.62, 9.32, 11.02, 12.72]
-    labels = ["图像输入", "Conv 32/64/128", "按宽度划 5 槽", "Dense 128", "36 类 / 每槽"]
+    labels = ["图像输入", "Conv 32/64/128", "映射 5 个位置", "Dense 128", "31 类 / 每位"]
     widths = [1.45, 1.52, 1.58, 1.35, 1.65]
     colors = [COLORS["navy2"], COLORS["blue"], COLORS["teal"], COLORS["blue"], COLORS["orange"]]
     for i, (x, label, width, color) in enumerate(zip(xs, labels, widths, colors)):
@@ -544,21 +548,28 @@ def slide_07(metrics, text_example):
         s.txt(x + width / 2, y + 0.40, label, 10, COLORS["ink"], weight="bold", ha="center", va="center")
         if i < len(xs) - 1:
             s.arrow(x + width + 0.05, 3.59, xs[i + 1] - 0.06, 3.59, color=COLORS["teal"], lw=1.6, scale=10)
-    s.txt(5.92, 4.42, "用逐位置 softmax 解码，避免手工切割字符；输出为 5 位字符串与平均字符置信度。", 11, COLORS["muted"])
+    s.txt(5.92, 4.42, "以验证集整串准确率选检查点；两份模型的逐字符概率取平均。", 11, COLORS["muted"])
 
-    s.box(5.56, 5.40, 9.41, 1.98, "#FFFFFF", edge=COLORS["line"], radius=0.16, lw=1)
-    s.txt(5.88, 5.66, "留出集识别表现", 14, COLORS["navy"], weight="bold")
-    ax = s.chart_axes(6.70, 6.12, 4.22, 0.96)
-    vals = [metrics["text"]["character_accuracy"] * 100, metrics["text"]["sequence_accuracy"] * 100]
-    bars = ax.barh(["字符准确率", "整串准确率"], vals, color=[COLORS["blue"], COLORS["teal"]], height=0.54)
-    ax.set_xlim(0, 105)
+    s.box(5.56, 5.08, 9.41, 2.30, "#FFFFFF", edge=COLORS["line"], radius=0.16, lw=1)
+    s.txt(5.88, 5.31, "同一组 600 张新图：整串完全匹配率", 14, COLORS["navy"], weight="bold")
+    comparison = metrics["text"]["comparison"]
+    names = ["旧混合", "单 CNN", "双 CNN 集成"]
+    vals = [
+        comparison["mixed_baseline"]["sequence_accuracy"] * 100,
+        comparison["strong_noise_single"]["sequence_accuracy"] * 100,
+        comparison["strong_noise_ensemble"]["sequence_accuracy"] * 100,
+    ]
+    ax = s.chart_axes(6.72, 5.78, 4.38, 1.30)
+    bars = ax.barh(names, vals, color=[COLORS["muted"], COLORS["blue"], COLORS["teal"]], height=0.56)
+    ax.set_xlim(0, 72)
     ax.invert_yaxis()
-    ax.set_xticks([0, 25, 50, 75, 100], ["0", "25", "50", "75", "100%"])
+    ax.set_xticks([0, 20, 40, 60], ["0", "20", "40", "60%"])
     ax.grid(axis="x", color="#E7EDF1", linewidth=0.8)
     for bar, value in zip(bars, vals):
-        ax.text(value + 1.2, bar.get_y() + bar.get_height() / 2, "{:.1f}%".format(value), va="center", fontsize=11, color=COLORS["ink"], fontweight="bold")
+        ax.text(value + 1.0, bar.get_y() + bar.get_height() / 2, "{:.1f}%".format(value), va="center", fontsize=10, color=COLORS["ink"], fontweight="bold")
     setup_plot(ax)
-    s.txt(11.20, 6.22, "530 张标签\n\n字符 94.7%\n整串 75.5%", 13, COLORS["navy"], weight="bold")
+    s.txt(11.38, 5.82, "字符准确率\n91.1%", 13, COLORS["blue"], weight="bold")
+    s.txt(11.38, 6.48, "+26.7 个百分点\n较旧混合基线", 11, COLORS["teal"], weight="bold")
     return s
 
 
@@ -663,8 +674,8 @@ def slide_10(metrics):
         ("Python", metrics["system"]["python"]),
         ("OpenCV", metrics["system"]["opencv"]),
         ("TensorFlow", metrics["system"]["tensorflow"]),
-        ("架构", metrics["system"]["machine"]),
-        ("GPU 可见设备", "无（本次命令走 CPU）"),
+        ("推理测时", "CPU（本次环境）"),
+        ("文本训练", metrics["text"]["training"]["device"]),
     ]
     for i, (key, value) in enumerate(facts):
         y0 = 2.68 + i * 0.54
@@ -681,9 +692,9 @@ def slide_11():
     s = SlideCanvas(11, "局限与后续工作", "讨论")
     items = [
         (0.76, 1.94, "01", "旋转样本覆盖", "留出集只有 194 张；阈值精度是 ±5° 角度精度，尚不能替代页面通过率。", COLORS["orange"]),
-        (8.10, 1.94, "02", "文本整串准确率", "字符准确率 94.7%，整串准确率 75.5%；逐字符小误差会在序列层叠加。", COLORS["blue"]),
-        (0.76, 4.30, "03", "平台分布偏移", "数据来自同一本地平台与当前验证码生成逻辑；换尺寸、素材或样式需重新校准。", COLORS["teal"]),
-        (8.10, 4.30, "04", "端到端验证", "当前计时不含 Selenium 与页面服务；需分类型记录真实拖动成功率和总耗时。", COLORS["coral"]),
+        (8.10, 1.94, "02", "文本整串准确率", "强干扰新 600 张：字符 91.1%、整串 62.5%；单字符错误仍会在整串层累积。", COLORS["blue"]),
+        (0.76, 4.30, "03", "动态配置适应", "长度、字符集和干扰可改；需按固定 profile 采集，按标签长度分别训练并留出新测试集。", COLORS["teal"]),
+        (8.10, 4.30, "04", "算法与模型部署", "CTC/注意力试验未胜过固定槽位 CNN；新权重需显式传路径，默认模型不会自动切换。", COLORS["coral"]),
     ]
     for x, y, number, title, body, color in items:
         s.box(x, y, 6.90, 1.90, "#FFFFFF", edge=COLORS["line"], radius=0.16, lw=1)
@@ -692,7 +703,7 @@ def slide_11():
         s.txt(x + 1.16, y + 0.29, title, 15, COLORS["navy"], weight="bold")
         s.txt(x + 1.16, y + 0.79, body, 11, COLORS["muted"])
     s.box(0.76, 6.83, 14.24, 0.63, COLORS["pale_teal"], edge=COLORS["pale_teal"], radius=0.12, lw=0)
-    s.txt(1.04, 7.00, "下一步：扩充独立底图 → 按置信度校准 → 浏览器真实通过率评测 → 对平台变化做回归测试。", 12, COLORS["navy"], weight="bold")
+    s.txt(1.04, 7.00, "下一步：扩充独立数据 → 覆盖低 / 强 / 随机干扰 → 评估浏览器整串通过率与端到端耗时。", 12, COLORS["navy"], weight="bold")
     return s
 
 
@@ -700,7 +711,7 @@ def slide_12():
     s = SlideCanvas(12, "结论：按任务结构选择视觉方法", "总结")
     findings = [
         ("滑块", "几何约束下的传统 CV 足够有效", "450 张留出集 ±3 px 命中率 99.8%；0.45 门槛覆盖率 92.4%，接受样本全命中。", COLORS["teal"]),
-        ("文本", "CNN 具备较高字符级识别能力", "530 张标签训练；验证字符准确率 94.7%，整串准确率 75.5%。", COLORS["blue"]),
+        ("文本", "模型迭代转向整串级评估与概率集成", "强干扰独立 600 张：字符 91.1%、整串 62.5%；较混合基线整串提升 26.7 个百分点。", COLORS["blue"]),
         ("旋转", "Hough 候选 + CNN 朝向分类可控地拒识", "1000 张收集；0.40 门槛下覆盖 80.9%，接受样本 99.4% 在 ±5° 内。", COLORS["orange"]),
     ]
     for i, (tag, title, body, color) in enumerate(findings):
@@ -840,9 +851,9 @@ def write_package(slide_paths, output_path):
         'xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
         '<dc:title>基于计算机视觉的多类型验证码识别系统</dc:title><dc:subject>实验课题答辩</dc:subject>'
         '<dc:creator>实验项目</dc:creator><cp:keywords>OpenCV, CNN, CAPTCHA, Selenium</cp:keywords>'
-        '<dcterms:created xsi:type="dcterms:W3CDTF">2026-11-25T00:00:00Z</dcterms:created>'
+        '<dcterms:created xsi:type="dcterms:W3CDTF">{}</dcterms:created>'
         '</cp:coreProperties>'
-    )
+    ).format(datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
     app_xml = (
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" '

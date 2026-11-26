@@ -3,13 +3,14 @@
 import argparse
 import base64
 import csv
+import http.client
 import json
 import os
 import sys
 import time
 import urllib.request
 import uuid
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 
 
@@ -19,6 +20,23 @@ RATE_LIMIT_DELAY_INCREMENT_SECONDS = 5
 
 class PlatformRateLimitError(RuntimeError):
     """Raised after the endpoint keeps returning HTTP 429 through all retries."""
+
+
+class PlatformConnectionError(RuntimeError):
+    """Raised after transient connection failures exhaust the retry budget."""
+
+
+def _wait_before_retry(retry_count: int, reason: str) -> int:
+    retry_count += 1
+    delay = RATE_LIMIT_DELAY_INCREMENT_SECONDS * retry_count
+    print(
+        "{}：等待 {} 秒后重试批次（{}/{}）".format(
+            reason, delay, retry_count, MAX_429_RETRIES
+        ),
+        flush=True,
+    )
+    time.sleep(delay)
+    return retry_count
 
 
 def _fetch_text_samples(base_url: str, count: int):
@@ -32,23 +50,39 @@ def _fetch_text_samples(base_url: str, count: int):
                 document = json.loads(response.read().decode("utf-8"))
             break
         except HTTPError as exc:
-            if exc.code != 429:
-                raise
+            if exc.code == 429:
+                if retry_count >= MAX_429_RETRIES:
+                    raise PlatformRateLimitError(
+                        "连续重试 {} 次后仍收到 HTTP 429".format(MAX_429_RETRIES)
+                    ) from exc
+                exc.close()
+                retry_count = _wait_before_retry(retry_count, "HTTP 429")
+                continue
+            if 500 <= exc.code < 600:
+                if retry_count >= MAX_429_RETRIES:
+                    raise PlatformConnectionError(
+                        "训练接口连续重试 {} 次后仍返回 HTTP {}".format(
+                            MAX_429_RETRIES, exc.code
+                        )
+                    ) from exc
+                status = exc.code
+                exc.close()
+                retry_count = _wait_before_retry(
+                    retry_count, "训练接口临时返回 HTTP {}".format(status)
+                )
+                continue
+            raise
+        except (http.client.HTTPException, TimeoutError, ConnectionError, URLError) as exc:
             if retry_count >= MAX_429_RETRIES:
-                raise PlatformRateLimitError(
-                    "连续重试 {} 次后仍收到 HTTP 429".format(MAX_429_RETRIES)
+                raise PlatformConnectionError(
+                    "训练接口连续重试 {} 次后仍无法完成请求（{}: {}）".format(
+                        MAX_429_RETRIES, type(exc).__name__, exc
+                    )
                 ) from exc
-
-            retry_count += 1
-            delay = RATE_LIMIT_DELAY_INCREMENT_SECONDS * retry_count
-            print(
-                "HTTP 429：等待 {} 秒后重试批次（{}/{}）".format(
-                    delay, retry_count, MAX_429_RETRIES
-                ),
-                flush=True,
+            retry_count = _wait_before_retry(
+                retry_count,
+                "训练接口连接中断（{}: {}）".format(type(exc).__name__, exc),
             )
-            exc.close()
-            time.sleep(delay)
 
     if document.get("success") is False:
         raise ValueError("Training dataset endpoint returned success=false")
@@ -97,6 +131,12 @@ def collect(
                         exc, saved, count, output_dir
                     )
                 ) from exc
+            except PlatformConnectionError as exc:
+                raise PlatformConnectionError(
+                    "{}；本次已保存 {}/{} 张，图片和标签表保留在 {}".format(
+                        exc, saved, count, output_dir
+                    )
+                ) from exc
             if not samples:
                 raise ValueError("Training dataset endpoint returned an empty batch")
 
@@ -141,6 +181,12 @@ def main() -> None:
     except PlatformRateLimitError as exc:
         print(
             "平台请求异常：{}。如需补足本次采集数量，请将 --count 改为剩余数量后重试。".format(exc),
+            file=sys.stderr,
+        )
+        raise SystemExit(1)
+    except PlatformConnectionError as exc:
+        print(
+            "平台连接异常：{}。已收集文件保留；请确认训练接口可用后重试，必要时调小 --batch-size。".format(exc),
             file=sys.stderr,
         )
         raise SystemExit(1)

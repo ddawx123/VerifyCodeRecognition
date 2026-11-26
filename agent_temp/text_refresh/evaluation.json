@@ -1,0 +1,213 @@
+{
+  "alphabet": "2345678ABCDEFGHJKLMNPQRSTUVWXYZ",
+  "text_length": 5,
+  "old_total": 530,
+  "old_train": 424,
+  "old_holdout": 106,
+  "new_total": 1000,
+  "new_train": 700,
+  "new_tuning": 100,
+  "new_test": 200,
+  "seed": 31,
+  "baseline": {
+    "new_test": {
+      "name": "baseline / new test",
+      "samples": 200,
+      "character_accuracy": 0.123,
+      "sequence_accuracy": 0.0,
+      "mean_character_confidence": 0.734512448310852,
+      "wrong_sequences": 200,
+      "examples": [
+        {
+          "expected": "H8882",
+          "predicted": "HHGSB"
+        },
+        {
+          "expected": "JANW4",
+          "predicted": "QHNML"
+        },
+        {
+          "expected": "Y2C3U",
+          "predicted": "QDTHC"
+        },
+        {
+          "expected": "XLSPB",
+          "predicted": "PRSQ4"
+        },
+        {
+          "expected": "VXK27",
+          "predicted": "QDWDT"
+        },
+        {
+          "expected": "R2XKJ",
+          "predicted": "UCG2J"
+        },
+        {
+          "expected": "GSRCM",
+          "predicted": "JRCPN"
+        },
+        {
+          "expected": "UKVV7",
+          "predicted": "UHNH2"
+        },
+        {
+          "expected": "SLALD",
+          "predicted": "BUCTD"
+        },
+        {
+          "expected": "VC78B",
+          "predicted": "AJUA5"
+        }
+      ]
+    },
+    "old_holdout": {
+      "name": "baseline / old holdout",
+      "samples": 106,
+      "character_accuracy": 0.9471698113207547,
+      "sequence_accuracy": 0.7547169811320755,
+      "mean_character_confidence": 0.9206326603889465,
+      "wrong_sequences": 26,
+      "examples": [
+        {
+          "expected": "L2T3Y",
+          "predicted": "L2T8Y"
+        },
+        {
+          "expected": "XH36R",
+          "predicted": "XH86R"
+        },
+        {
+          "expected": "ST8WW",
+          "predicted": "ST3WW"
+        },
+        {
+          "expected": "8FP8S",
+          "predicted": "8FPRS"
+        },
+        {
+          "expected": "TAZ3M",
+          "predicted": "7AZ8M"
+        },
+        {
+          "expected": "3WQRP",
+          "predicted": "8WQRP"
+        },
+        {
+          "expected": "ZRD3C",
+          "predicted": "ZRD8C"
+        },
+        {
+          "expected": "EZRV3",
+          "predicted": "EZRV8"
+        },
+        {
+          "expected": "4ZBFX",
+          "predicted": "47BFX"
+        },
+        {
+          "expected": "B8UEX",
+          "predicted": "B8UFX"
+        }
+      ]
+    }
+  },
+  "candidate": {
+    "epochs_completed": 48,
+    "best_val_loss": 0.5717287659645081,
+    "training_seconds": 765.1153650283813,
+    "model_path": "models/text_interference_v2/text_recognizer.keras",
+    "vocab_path": "models/text_interference_v2/vocab.json",
+    "new_test": {
+      "name": "candidate / new test",
+      "samples": 200,
+      "character_accuracy": 0.803,
+      "sequence_accuracy": 0.32,
+      "mean_character_confidence": 0.8498863577842712,
+      "wrong_sequences": 136,
+      "examples": [
+        {
+          "expected": "JANW4",
+          "predicted": "JANWL"
+        },
+        {
+          "expected": "XLSPB",
+          "predicted": "XLSP8"
+        },
+        {
+          "expected": "VXK27",
+          "predicted": "JXK27"
+        },
+        {
+          "expected": "R2XKJ",
+          "predicted": "E2XKJ"
+        },
+        {
+          "expected": "SLALD",
+          "predicted": "SL4LD"
+        },
+        {
+          "expected": "VC78B",
+          "predicted": "VCU8B"
+        },
+        {
+          "expected": "TSVFS",
+          "predicted": "TSNFS"
+        },
+        {
+          "expected": "XDF7T",
+          "predicted": "XDFZT"
+        },
+        {
+          "expected": "PNNMZ",
+          "predicted": "EWNMZ"
+        },
+        {
+          "expected": "FE42V",
+          "predicted": "ER42V"
+        }
+      ]
+    },
+    "old_holdout": {
+      "name": "candidate / old holdout",
+      "samples": 106,
+      "character_accuracy": 0.9830188679245283,
+      "sequence_accuracy": 0.9245283018867925,
+      "mean_character_confidence": 0.9729369878768921,
+      "wrong_sequences": 8,
+      "examples": [
+        {
+          "expected": "USUYK",
+          "predicted": "USVYK"
+        },
+        {
+          "expected": "6RS64",
+          "predicted": "5RS64"
+        },
+        {
+          "expected": "348YN",
+          "predicted": "34BYN"
+        },
+        {
+          "expected": "FETL5",
+          "predicted": "FETLP"
+        },
+        {
+          "expected": "THHER",
+          "predicted": "7HHER"
+        },
+        {
+          "expected": "84CR7",
+          "predicted": "84CB7"
+        },
+        {
+          "expected": "BUCR3",
+          "predicted": "BUCB3"
+        },
+        {
+          "expected": "H7ERC",
+          "predicted": "H7FRH"
+        }
+      ]
+    }
+  }
+}

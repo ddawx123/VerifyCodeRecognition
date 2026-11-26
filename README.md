@@ -29,9 +29,9 @@ python -m captcha_solver.train_rotate --labels data/rotate/labels.csv --epochs 3
 
 ### 文本验证码
 
-文本图固定为 320×112。验证码长度由平台后端配置。模型使用 TensorFlow CNN 提取图像特征，并按标注数据中的字符数生成从左到右的分类位置，每个位置分类一个字符。默认字符集为 `0–9` 与大写 `A–Z`。训练器会从标签自动推断长度；当前模型按 5 位配置训练，平台调整长度后需要采集匹配的新数据并重新训练。
+文本图固定为 320×112。验证码长度由平台后端配置。模型使用 TensorFlow CNN 提取图像特征，并按标注数据中的字符数生成从左到右的分类位置，每个位置分类一个字符。训练器会从标签自动推断长度；当前模型是 5 位、31 类字符，字符集为 `2345678ABCDEFGHJKLMNPQRSTUVWXYZ`。平台调整长度、字符集或干扰图形后，应重新采集对应样本并训练。
 
-训练/验证按图片拆分，日志包含字符准确率和整串准确率。一个训练集内的标签长度必须一致；如果验证码实际有多种长度，应按长度分组分别训练模型。字符集或排版变化时也应重新检查模型和标注格式。
+训练/验证按图片拆分，日志包含字符准确率和整串准确率；早停与权重恢复以验证集整串准确率为准。一个训练集内的标签长度必须一致；如果验证码实际有多种长度，应按长度分组分别训练模型。字符集或排版变化时也应重新检查模型和标注格式。文本预览启动时会打印实际加载的模型路径，避免误把旧权重当作新训练模型使用。
 
 ## 滑块与旋转验证码的监督训练方案
 
@@ -104,7 +104,7 @@ python -m captcha_solver.cli --types text --text-model models/text/text_recogniz
 python -m captcha_solver.cli --types text --preview
 ```
 
-预览模式会监控页面加载和文本验证码图片变化；每次检测到新图片都会重新识别，把结果填入输入框，并在旁边显示置信度。低于阈值的结果也会显示，但标记为低置信度。模式不会提交答案，按 Ctrl+C 停止监控。当前 530 条带标签样本的 106 张留出验证集上，字符准确率为 94.7%，整串准确率为 75.5%；这是本地同源验证结果，实际效果仍需用新生成的验证码观察。
+预览模式会监控页面加载和文本验证码图片变化；每次检测到新图片都会重新识别，把结果填入输入框，并在旁边显示置信度。低于阈值的结果也会显示，但标记为低置信度。模式不会提交答案，按 Ctrl+C 停止监控。新干扰权重在 200 张未参与训练的新样本上达到 80.3% 字符准确率、32.0% 整串准确率；旧样式的 106 张留出样本上达到 98.3% / 92.5%。这些是本地同源数据集结果，真实页面表现仍需继续观察。
 
 旋转 `--preview` 会保持浏览器打开，挑战就绪后等待按键再识别；识别后持续监控旋转图片刷新，并在新挑战出现时再次等待按键。加 `--dry-run` 时只显示角度和置信度，不移动滑块；未加时会拖动并由页面验证。按 Ctrl+C 或关闭 Firefox 退出。
 
@@ -114,14 +114,122 @@ python -m captcha_solver.cli --types text --preview
 
 收集器调用本地训练专用接口 `/api/internal/text-dataset/`，同时获取图片和真实答案，并直接写入 `labels.csv`。`--count` 是本次新增的样本数量，默认每批请求 50 张；结果追加到默认目录 `data/text/`，已有的空标签行会被训练器忽略。
 
-训练接口返回 HTTP 429 时，收集器按线性退避等待 5、10、15……50 秒，最多重试 10 次。重试后仍返回 429 时会退出并提示平台请求异常；此前下载的图片和 CSV 会保留在输出目录。
+训练接口返回 HTTP 429、临时 5xx，或发生 `RemoteDisconnected` / 超时等连接中断时，收集器按线性退避等待 5、10、15……50 秒，最多重试 10 次。重试后仍失败会提示平台接口异常；此前下载的图片和 CSV 会保留在输出目录。
 
 ```bash
 python -m captcha_solver.collect_text --count 500 --batch-size 50 --output data/text
-python -m captcha_solver.train_text --labels data/text/labels.csv --epochs 30 --batch-size 16
+python -m captcha_solver.train_text --labels data/text/labels.csv --epochs 30 --batch-size 16 --output models/text_manual_candidate
 ```
 
-训练后输出 `models/text/text_recognizer.keras` 和 `models/text/vocab.json`。建议先检查标签和留出的验证准确率，再在浏览器流程中使用；少量样本可以验证代码流程，不能代表可用识别率。验证码服务若有测试生成器或可重复的带标签数据，应优先用它建立训练集。
+训练器默认使用 `0–9A–Z`；后端字符集受限时，可通过 `--alphabet` 指定实际字符集。当前平台对应命令示例：
+
+```bash
+python -m captcha_solver.train_text --labels data/text_interference_v2/labels.csv --alphabet 2345678ABCDEFGHJKLMNPQRSTUVWXYZ --epochs 30 --batch-size 16 --output models/text_single_dataset_candidate
+```
+
+本轮混合旧样式与新干扰数据的复现命令：
+
+```bash
+python -m captcha_solver.collect_text --count 1000 --batch-size 50 --output data/text_interference_v2
+python agent_temp/text_refresh/train_candidate.py --epochs 100 --batch-size 16
+```
+
+`captcha_solver.train_text` 未指定 `--output` 时会写入 `models/text/`，覆盖当前默认权重；单配置更新建议使用上面的 `--output` 指向候选目录，按后台配置重训则使用下文的 `captcha_solver.retrain_text`。1k 混合模型保存在 `models/text_interference_v2/`，未参与训练的旧样式验证图也完全独立。该模型将 424 张旧样式训练图与 700 张新干扰训练图混合训练；另用 100 张新图做早停调参、200 张新图做最终测试。新干扰测试上字符/整串准确率为 80.3% / 32.0%，旧样式留出集为 98.3% / 92.5%。
+
+本轮通过沙箱外进程使用 Apple A18 Pro Metal GPU 训练。Codex 沙箱内的命令可能看不到 GPU；后续训练继续在可访问 Metal 的 macOS 进程中执行。
+
+### 按后台配置建立独立模型
+
+后台可以改变长度、字符集和干扰方式，因此当前使用按配置档案训练，不把不同设置静默混在一起。每次运行必须提供新的 `--profile` 名称和 `--config-note`，注明长度、字符集、干扰元素/强度及后台配置版本；采集过程中保持该设置不变。接口遇到 429、临时 5xx 或连接中断时，按 5、10、15……50 秒退避重试，最多 10 次。`retrain_text --count` 表示该 profile 的目标样本总数；网络中断后重跑相同命令，会先读取已落盘标签并只采集剩余数量。若服务端仍频繁断连，可加 `--collect-batch-size 10` 减小单次请求。模型按标签长度自动分组，每种长度单独训练固定长度 CNN；字符表可由标签推断，也可用 `--alphabet` 明确指定。每次运行生成带时间戳的模型目录，不覆盖默认权重。训练器用验证集整串准确率选择并恢复最佳权重。
+
+采集当前后台配置并直接训练：
+
+```bash
+python -m captcha_solver.retrain_text \
+  --profile wave_blob_high_len5 \
+  --count 3000 \
+  --config-note "length=5; alphabet=31; waves+colored blobs; severity=high" \
+  --alphabet 2345678ABCDEFGHJKLMNPQRSTUVWXYZ
+```
+
+切换低干扰或强干扰后，保持后台设置不变，分别用新的档案名采集和训练。示例假设验证码长度为 5、字符集为当前 31 类；若后台改了长度或字符集，更新 `--config-note` 和 `--alphabet`。建议每种样式至少采集 1,000 张，条件允许时采集 3,000 张；运行会按验证码长度分别训练模型。
+
+```bash
+# 低干扰配置
+python -m captcha_solver.retrain_text \
+  --profile low_noise_len5_v1 \
+  --count 3000 \
+  --config-note "backend=v1; length=5; alphabet=31; interference=low" \
+  --alphabet 2345678ABCDEFGHJKLMNPQRSTUVWXYZ
+
+# 强干扰配置
+python -m captcha_solver.retrain_text \
+  --profile high_noise_len5_v1 \
+  --count 3000 \
+  --config-note "backend=v1; length=5; alphabet=31; interference=high" \
+  --alphabet 2345678ABCDEFGHJKLMNPQRSTUVWXYZ
+```
+
+如果后台设置为每张验证码随机采用低/强干扰，可以直接在随机模式下用同一入口采集较大的混合样本集；标签接口返回每张图的真实答案，训练器不需要单独的“样式标签”。建议使用独立档案名，并在说明中记录随机方式和当时的长度、字符集：
+
+```bash
+python -m captcha_solver.retrain_text \
+  --profile low_high_random_len5_v1 \
+  --count 6000 \
+  --config-note "backend=v1; length=5; alphabet=31; random low/high interference" \
+  --alphabet 2345678ABCDEFGHJKLMNPQRSTUVWXYZ
+```
+
+若想强制两种样式各占一半，先分别切换后台配置、采集到不同目录，再合并训练：
+
+```bash
+python -m captcha_solver.collect_text --count 3000 --output data/text_low_len5
+# 在后台切换到强干扰后再采集
+python -m captcha_solver.collect_text --count 3000 --output data/text_high_len5
+python -m captcha_solver.retrain_text \
+  --profile low_high_balanced_len5_v1 \
+  --labels data/text_low_len5/labels.csv \
+  --labels data/text_high_len5/labels.csv \
+  --config-note "backend=v1; length=5; alphabet=31; balanced low/high mix" \
+  --alphabet 2345678ABCDEFGHJKLMNPQRSTUVWXYZ
+```
+
+混合训练的关键是确保采集数据确实覆盖两种样式；后台随机比例不确定时，分目录采集再合并更容易控制配比。不要在同一次接口采集中途切换设置。每次设置或训练数据变化都使用新的 `--profile`。训练结束后，从输出中复制该 profile 对应的 `text_recognizer.keras` 和同目录 `vocab.json` 路径用于识别；训练不会替换默认权重。
+
+**识别时的模型选择不会自动跟随最近一次训练。** 不传 `--text-model` 时，CLI 固定加载 `models/text/text_recognizer.keras`；不传 `--text-vocab` 时加载 `models/text/vocab.json`。目前默认权重是强干扰双模型集成。要识别新训练的低干扰、强干扰或混合 profile，必须把训练输出路径显式传入：
+
+```bash
+python -m captcha_solver.cli --types text --browser firefox --preview \
+  --text-model models/text_profiles/<profile>/<run_id>/length_5/text_recognizer.keras \
+  --text-vocab models/text_profiles/<profile>/<run_id>/length_5/vocab.json
+```
+
+按验证码长度选对应的 `length_<N>` 子目录；同一个启动命令格式适用于三种样式，只替换 `<profile>/<run_id>`。只有显式替换 `models/text/` 下的默认文件，普通无参数命令才会切换使用的权重；独立 profile 训练本身不会改动默认模型。
+
+当前可直接切换使用的模型：默认 `models/text/text_recognizer.keras` 是强干扰集成；旧样式兼容较好的混合模型在 `models/text_interference_v2/`。例如，低干扰时显式指定混合权重：
+
+```bash
+python -m captcha_solver.cli --types text --browser firefox --preview \
+  --text-model models/text_interference_v2/text_recognizer.keras \
+  --text-vocab models/text_interference_v2/vocab.json
+```
+
+强干扰可直接使用默认预览命令；新训练模型则用其实际输出路径替换上面的 `--text-model` 和 `--text-vocab`。目前没有单独保留的低干扰专用权重，`text_interference_v2` 是低/强混合模型，在旧样式留出集上整串准确率为 92.5%。
+
+也可重复传入 `--labels` 合并已有配置数据；若有一整组没参与训练的测试图，使用 `--test-labels` 单独指定。默认划分为 70% 训练、10% 早停调参、20% 随机留出测试；提供外部测试标签后，该组图片完全不参与训练和调参。档案清单保存在 `models/text_profiles/<profile>/profile.json`，其中给出各长度模型、词表和指标的路径。运行结果会打印可直接复制到预览命令的模型/词表路径：
+
+```bash
+python -m captcha_solver.cli --types text --browser firefox --preview \
+  --text-model models/text_profiles/strong_noise_3k/20261125_230614_157249/length_5/text_recognizer.keras \
+  --text-model models/text_profiles/strong_noise_exact3k/20261126_000449_036079/length_5/text_recognizer.keras \
+  --text-vocab models/text_profiles/strong_noise_3k/20261125_230614_157249/length_5/vocab.json
+```
+
+重复传入 `--text-model` 会对模型概率取平均；所有模型必须具有相同的输入、标签长度和字符表顺序。默认 `models/text/text_recognizer.keras` 已保存此强干扰集成，普通预览命令可直接使用默认模型。后续配置变化时，把路径换成 `retrain_text` 打印出的新模型，或从对应档案的 `profile.json` 读取。
+
+3k 强干扰专用模型用 2,160 张训练、240 张调参。它在原留出 600 张上为 89.6% 字符准确率、58.0% 整串准确率；随后又在另一组全新 600 张上达到 90.3% / 59.8%。在这第二组图上，旧的混合权重只有 81.4% / 35.8%；20 张最新接口样本上专用模型命中 15 张，混合模型命中 9 张（小样本结果仅用于诊断）。将 3k 专用模型与另一独立训练模型做概率平均后，全新 600 张达到 91.1% / 62.5%。默认权重 `models/text/text_recognizer.keras` 现在是这组强干扰集成；混合权重仍保存在 `models/text_interference_v2/`。强干扰专用模型在旧样式留出图上只有 55.3% / 6.6%；平台切回旧样式时，应显式选择混合权重，或为低干扰配置重新训练专用 profile。
+
+另一次训练把 3,000 张同配置样本全部纳入训练/验证，并以整串准确率选检查点；全新 600 张上是 90.3% / 59.2%，没有超过当前默认的强干扰专用模型。尝试更重的 CTC 与注意力网络时，Metal 训练速度或收敛表现不理想，因此没有替换现用模型。当前约 60% 的整串准确率仍未达到目标；单纯把字符准确率推到 90% 不够，五个位置的错误会累积。不同配置仍须采集对应样本，后续实验以整串准确率和全新留出集为准。
 
 ## 目录
 
@@ -138,6 +246,7 @@ captcha_solver/
   collect_slide.py 收集带标签拼图样本
   evaluate_slide.py 评估并校准 OpenCV 拼图定位
   train_text.py    训练和保存文本模型
+  retrain_text.py  按后台配置采集、分组、训练和留出评估文本模型
 ```
 
 采集图片保存在 `data/`；模型权重、训练指标和验证预测写入 `models/`。本工程已有文本模型随代码库保存；新旋转模型权重当前位于 `models/rotate/rotation_classifier.keras`，可直接供 CLI 使用。原始样本及训练评估 CSV/JSON 适合保留在本机，不需要提交。

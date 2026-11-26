@@ -1,8 +1,0 @@
-{
-  "alphabet": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-  "text_length": 5,
-  "image_width": 320,
-  "image_height": 112,
-  "training_samples": 24,
-  "validation_samples": 6
-}

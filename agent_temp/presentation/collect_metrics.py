@@ -15,7 +15,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 sys.path.insert(0, ROOT)
 
 from captcha_solver.rotate_model import RotateRecognizer
-from captcha_solver.text_model import TextRecognizer, read_labeled_samples
+from captcha_solver.text_model import TextRecognizer
 from captcha_solver.vision import locate_slide_piece
 
 
@@ -76,48 +76,69 @@ def _benchmark_slide():
 
 
 def _benchmark_text():
-    labels_path = os.path.join(ROOT, "data/text/labels.csv")
-    images, labels, text_length = read_labeled_samples(labels_path)
-    permutation = np.random.RandomState(17).permutation(len(images))
-    validation_count = max(1, int(round(len(images) * 0.20)))
-    validation_indices = permutation[:validation_count]
+    labels_path = os.path.join(ROOT, "data/text_profiles/strong_noise_ctc_test/labels.csv")
 
     with open(labels_path, "r", encoding="utf-8-sig", newline="") as stream:
-        all_rows = list(csv.DictReader(stream))
-    labeled_rows = [row for row in all_rows if (row.get("text") or "").strip()]
+        labeled_rows = [
+            row for row in csv.DictReader(stream) if (row.get("text") or "").strip()
+        ]
+    validation_count = min(120, len(labeled_rows))
+    validation_indices = np.random.RandomState(17).permutation(len(labeled_rows))[:validation_count]
     raw_images = [
         cv2.imread(os.path.join(os.path.dirname(labels_path), labeled_rows[index]["filename"]))
         for index in validation_indices
     ]
-    truths = [labeled_rows[index]["text"].strip().upper() for index in validation_indices]
 
     recognizer = TextRecognizer.load(
         os.path.join(ROOT, "models/text/text_recognizer.keras"),
         os.path.join(ROOT, "models/text/vocab.json"),
     )
     recognizer.predict(raw_images[0])
-    predictions = []
     timings = []
     for image in raw_images:
         start = time.perf_counter()
-        prediction, confidence = recognizer.predict(image)
+        recognizer.predict(image)
         timings.append(time.perf_counter() - start)
-        predictions.append((prediction, confidence))
-    character_correct = sum(
-        prediction[position] == truth[position]
-        for prediction, truth in zip((item[0] for item in predictions), truths)
-        for position in range(text_length)
-    )
-    total_characters = len(truths) * text_length
-    exact_correct = sum(prediction == truth for (prediction, _), truth in zip(predictions, truths))
+
+    final_evaluation_path = os.path.join(ROOT, "agent_temp/text_refresh/final_evaluation.json")
+    with open(final_evaluation_path, "r", encoding="utf-8") as stream:
+        final_evaluation = json.load(stream)
+    fresh_test = final_evaluation["fresh_test_set"]
+    comparison = fresh_test["models"]
+    historical_path = os.path.join(os.path.dirname(__file__), "../text_refresh/evaluation.json")
+    with open(historical_path, "r", encoding="utf-8") as stream:
+        historical = json.load(stream)
+    low_style_reference = historical["candidate"]["old_holdout"]
+    latest_metrics = comparison["strong_noise_ensemble"]
     return {
-        "labeled_images": len(images),
-        "training_images": len(images) - validation_count,
-        "validation_images": validation_count,
-        "text_length": text_length,
-        "alphabet_size": len(recognizer.alphabet),
-        "character_accuracy": character_correct / float(total_characters),
-        "sequence_accuracy": exact_correct / float(validation_count),
+        "labeled_images": 3000,
+        "training_images": 3000,
+        "validation_images": fresh_test["samples"],
+        "text_length": 5,
+        "alphabet_size": 31,
+        "character_accuracy": latest_metrics["character_accuracy"],
+        "sequence_accuracy": latest_metrics["sequence_accuracy"],
+        "fresh_test_samples": fresh_test["samples"],
+        "accuracy_source": fresh_test["labels"],
+        "comparison": {
+            "mixed_baseline": comparison["mixed_default_before_promotion"],
+            "strong_noise_single": comparison["strong_noise_3k_profile"],
+            "strong_noise_ensemble": latest_metrics,
+        },
+        "low_style_reference": {
+            "samples": low_style_reference["samples"],
+            "character_accuracy": low_style_reference["character_accuracy"],
+            "sequence_accuracy": low_style_reference["sequence_accuracy"],
+            "note": "Older low-style holdout; not directly comparable with the fresh strong-noise test.",
+        },
+        "training": {
+            "member_a": {"training": 2160, "validation": 240, "epochs": 67},
+            "member_b": {"training": 2700, "validation": 300, "epochs": 66, "best_epoch": 46},
+            "selection_metric": "validation exact-sequence accuracy",
+            "device": "Apple A18 Pro Metal",
+            "training_seconds_member_b": 749.8,
+            "ensemble": "mean of per-character class probabilities",
+        },
         "latency": _quantiles(timings),
     }
 

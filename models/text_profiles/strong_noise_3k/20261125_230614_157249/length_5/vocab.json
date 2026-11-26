@@ -1,0 +1,11 @@
+{
+  "alphabet": "2345678ABCDEFGHJKLMNPQRSTUVWXYZ",
+  "text_length": 5,
+  "image_width": 320,
+  "image_height": 112,
+  "training_samples": 2160,
+  "validation_samples": 240,
+  "test_samples": 600,
+  "test_kind": "external_labels_csv",
+  "seed": 36
+}

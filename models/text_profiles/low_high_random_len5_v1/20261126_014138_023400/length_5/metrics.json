@@ -1,0 +1,31 @@
+{
+  "architecture": "fixed",
+  "alphabet": "2345678ABCDEFGHJKLMNPQRSTUVWXYZ",
+  "text_length": 5,
+  "training_samples": 4200,
+  "validation_samples": 600,
+  "test_samples": 1200,
+  "test_kind": "random_split",
+  "epochs_requested": 100,
+  "epochs_completed": 81,
+  "best_epoch": 61,
+  "best_validation_loss": 0.13908833265304565,
+  "best_validation_sequence_accuracy": 0.7983333468437195,
+  "validation": {
+    "samples": 600,
+    "character_accuracy": 0.953,
+    "sequence_accuracy": 0.7983333333333333
+  },
+  "test": {
+    "samples": 1200,
+    "character_accuracy": 0.956,
+    "sequence_accuracy": 0.8083333333333333
+  },
+  "training_seconds": 1342.4652831554413,
+  "learning_rate": 0.001,
+  "initial_model": null,
+  "test_labels_csv": null,
+  "initialized_layers": [],
+  "skipped_layers": [],
+  "seed": 36
+}

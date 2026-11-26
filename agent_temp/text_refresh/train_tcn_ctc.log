@@ -1,0 +1,78 @@
+Profile strong_noise_tcn_ctc: 3000 samples, length 5, 31 classes.
+/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+TensorFlow visible GPUs: ['/physical_device:GPU:0']
+Training on 2700 labeled images; validating on 300; testing on 600; sequence length 5.
+Epoch 1/100
+169/169 - 53s - loss: 19.6172 - val_loss: 56.5171 - lr: 0.0010 - val_sequence_accuracy: 0.0000e+00 - val_character_accuracy: 0.0513 - 53s/epoch - 313ms/step
+Epoch 2/100
+169/169 - 53s - loss: 16.1659 - val_loss: 28.0005 - lr: 0.0010 - val_sequence_accuracy: 0.0000e+00 - val_character_accuracy: 0.0280 - 53s/epoch - 312ms/step
+Epoch 3/100
+Traceback (most recent call last):
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 197, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/captcha_solver/retrain_text.py", line 311, in <module>
+    main()
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/captcha_solver/retrain_text.py", line 304, in main
+    run_profile(args)
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/captcha_solver/retrain_text.py", line 188, in run_profile
+    metrics = train(
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/captcha_solver/train_text.py", line 282, in train
+    history = model.fit(
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/keras/src/utils/traceback_utils.py", line 65, in error_handler
+    return fn(*args, **kwargs)
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/keras/src/engine/training.py", line 1874, in fit
+    callbacks.on_epoch_end(epoch, epoch_logs)
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/keras/src/callbacks.py", line 453, in on_epoch_end
+    callback.on_epoch_end(epoch, logs)
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/captcha_solver/train_text.py", line 95, in on_epoch_end
+    probabilities = self.model.predict(
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/keras/src/utils/traceback_utils.py", line 65, in error_handler
+    return fn(*args, **kwargs)
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/keras/src/engine/training.py", line 2620, in predict
+    data_handler = data_adapter.get_data_handler(
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/keras/src/engine/data_adapter.py", line 1688, in get_data_handler
+    return DataHandler(*args, **kwargs)
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/keras/src/engine/data_adapter.py", line 1292, in __init__
+    self._adapter = adapter_cls(
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/keras/src/engine/data_adapter.py", line 314, in __init__
+    indices_dataset = indices_dataset.map(permutation).prefetch(1)
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/data/ops/dataset_ops.py", line 2280, in map
+    return map_op._map_v2(
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/data/ops/map_op.py", line 37, in _map_v2
+    return _MapDataset(
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/data/ops/map_op.py", line 107, in __init__
+    self._map_func = structured_function.StructuredFunctionWrapper(
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/data/ops/structured_function.py", line 265, in __init__
+    self._function = fn_factory()
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/eager/polymorphic_function/polymorphic_function.py", line 1227, in get_concrete_function
+    concrete = self._get_concrete_function_garbage_collected(*args, **kwargs)
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/eager/polymorphic_function/polymorphic_function.py", line 1197, in _get_concrete_function_garbage_collected
+    self._initialize(args, kwargs, add_initializers_to=initializers)
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/eager/polymorphic_function/polymorphic_function.py", line 695, in _initialize
+    self._concrete_variable_creation_fn = tracing_compilation.trace_function(
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/eager/polymorphic_function/tracing_compilation.py", line 178, in trace_function
+    concrete_function = _maybe_define_function(
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/eager/polymorphic_function/tracing_compilation.py", line 283, in _maybe_define_function
+    concrete_function = _create_concrete_function(
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/eager/polymorphic_function/tracing_compilation.py", line 303, in _create_concrete_function
+    placeholder_bound_args = function_type.placeholder_arguments(
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/core/function/polymorphism/function_type.py", line 356, in placeholder_arguments
+    arguments[parameter.name] = parameter.type_constraint.placeholder_value(
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/framework/tensor.py", line 1022, in placeholder_value
+    placeholder = self._graph_placeholder(context_graph, name=name)
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/framework/tensor.py", line 1060, in _graph_placeholder
+    op = graph._create_op_internal(  # pylint: disable=protected-access
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/framework/func_graph.py", line 670, in _create_op_internal
+    return super()._create_op_internal(  # pylint: disable=protected-access
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/framework/ops.py", line 2651, in _create_op_internal
+    with self._mutation_lock():
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/framework/ops.py", line 4288, in _mutation_lock
+    return self._group_lock.group(_MUTATION_LOCK_GROUP)
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/util/lock_util.py", line 83, in group
+    return self._Context(self, group_id)
+  File "/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/tensorflow/python/util/lock_util.py", line 121, in __init__
+    def __init__(self, lock, group_id):
+KeyboardInterrupt

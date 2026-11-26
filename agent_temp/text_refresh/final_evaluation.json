@@ -1,0 +1,52 @@
+{
+  "fresh_test_set": {
+    "labels": "data/text_profiles/strong_noise_ctc_test/labels.csv",
+    "samples": 600,
+    "models": {
+      "mixed_default_before_promotion": {
+        "character_accuracy": 0.814,
+        "sequence_accuracy": 0.358
+      },
+      "strong_noise_3k_profile": {
+        "character_accuracy": 0.903,
+        "sequence_accuracy": 0.598
+      },
+      "strong_noise_exact3k": {
+        "character_accuracy": 0.903,
+        "sequence_accuracy": 0.5916666667
+      },
+      "strong_noise_ensemble": {
+        "character_accuracy": 0.911,
+        "sequence_accuracy": 0.625
+      }
+    }
+  },
+  "current_probe": {
+    "labels": "agent_temp/text_refresh/current_probe/labels.csv",
+    "samples": 20,
+    "models": {
+      "mixed_default_before_promotion": {
+        "character_accuracy": 0.86,
+        "sequence_accuracy": 0.45
+      },
+      "strong_noise_3k_profile": {
+        "character_accuracy": 0.94,
+        "sequence_accuracy": 0.75
+      },
+      "strong_noise_exact3k": {
+        "character_accuracy": 0.91,
+        "sequence_accuracy": 0.70
+      },
+      "strong_noise_ensemble": {
+        "character_accuracy": 0.94,
+        "sequence_accuracy": 0.75
+      }
+    },
+    "note": "Small diagnostic sample; not used as a final accuracy estimate."
+  },
+  "ensemble_members": [
+    "models/text_profiles/strong_noise_3k/20261125_230614_157249/length_5/text_recognizer.keras",
+    "models/text_profiles/strong_noise_exact3k/20261126_000449_036079/length_5/text_recognizer.keras"
+  ],
+  "active_default": "models/text/text_recognizer.keras"
+}

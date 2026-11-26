@@ -15,7 +15,11 @@ def main() -> None:
     parser.add_argument("--browser", choices=("firefox", "chrome", "safari"), default="firefox")
     parser.add_argument("--headless", action="store_true")
     parser.add_argument("--types", default="slide,rotate,text", help="Comma-separated challenge types")
-    parser.add_argument("--text-model", default="models/text/text_recognizer.keras")
+    parser.add_argument(
+        "--text-model",
+        action="append",
+        help="Text model path; repeat to average predictions from multiple models",
+    )
     parser.add_argument("--text-vocab", default="models/text/vocab.json")
     parser.add_argument("--rotate-model", default=DEFAULT_ROTATE_MODEL)
     parser.add_argument(
@@ -56,6 +60,8 @@ def main() -> None:
         help="Keep a text, slide, or rotation preview session open until Ctrl+C or browser close",
     )
     args = parser.parse_args()
+    if not args.text_model:
+        args.text_model = ["models/text/text_recognizer.keras"]
 
     selected = [value.strip().lower() for value in args.types.split(",") if value.strip()]
     allowed = {"slide", "rotate", "text"}
@@ -72,8 +78,10 @@ def main() -> None:
         parser.error("--slide-confidence must be between 0 and 1")
     if args.preview and selected not in (["text"], ["slide"], ["rotate"]):
         parser.error("--preview requires exactly one of --types text, slide, or rotate")
-    if args.preview and selected == ["text"] and not os.path.isfile(args.text_model):
-        parser.error("--preview requires a trained model at {}".format(args.text_model))
+    if args.preview and selected == ["text"]:
+        missing_models = [path for path in args.text_model if not os.path.isfile(path)]
+        if missing_models:
+            parser.error("--preview requires a trained model at {}".format(missing_models[0]))
     if (
         args.preview
         and selected == ["rotate"]
@@ -83,7 +91,7 @@ def main() -> None:
         parser.error("--preview requires a trained model at {}".format(args.rotate_model))
 
     recognizer = None
-    if "text" in selected and os.path.isfile(args.text_model):
+    if "text" in selected and all(os.path.isfile(path) for path in args.text_model):
         recognizer = TextRecognizer.load(args.text_model, args.text_vocab)
     elif "text" in selected:
         print(
@@ -104,6 +112,13 @@ def main() -> None:
     try:
         browser.open(args.url)
         print("Opened {} ({})".format(args.url, browser.driver.title))
+        if "text" in selected and recognizer is not None:
+            print(
+                "Text model: {} (architecture={})".format(
+                    ", ".join(os.path.abspath(path) for path in args.text_model),
+                    recognizer.architecture,
+                )
+            )
         if args.preview:
             try:
                 if selected == ["text"]:

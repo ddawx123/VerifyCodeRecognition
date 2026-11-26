@@ -1,0 +1,162 @@
+Profile strong_noise_3k: 2400 samples, length 5, 31 classes.
+/Users/dingstudio/PycharmProjects/VerifyCodeRecognize/venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+2026-11-25 23:06:20.852949: I metal_plugin/src/device/metal_device.cc:1154] Metal device set to: Apple A18 Pro
+2026-11-25 23:06:20.854446: I metal_plugin/src/device/metal_device.cc:296] systemMemory: 8.00 GB
+2026-11-25 23:06:20.854559: I metal_plugin/src/device/metal_device.cc:313] maxCacheSize: 2.67 GB
+2026-11-25 23:06:20.855698: I tensorflow/core/common_runtime/pluggable_device/pluggable_device_factory.cc:306] Could not identify NUMA node of platform GPU ID 0, defaulting to 0. Your kernel may not have been built with NUMA support.
+2026-11-25 23:06:20.857418: I tensorflow/core/common_runtime/pluggable_device/pluggable_device_factory.cc:272] Created TensorFlow device (/job:localhost/replica:0/task:0/device:GPU:0 with 0 MB memory) -> physical PluggableDevice (device: 0, name: METAL, pci bus id: <undefined>)
+TensorFlow visible GPUs: ['/physical_device:GPU:0']
+Training on 2160 labeled images; validating on 240; testing on 600; sequence length 5.
+Epoch 1/100
+2026-11-25 23:06:23.339479: I tensorflow/core/grappler/optimizers/custom_graph_optimizer_registry.cc:117] Plugin optimizer for device_type GPU is enabled.
+135/135 - 12s - loss: 3.3008 - character_accuracy: 0.0689 - sequence_accuracy: 0.0000e+00 - val_loss: 2.7970 - val_character_accuracy: 0.1875 - val_sequence_accuracy: 0.0000e+00 - lr: 0.0010 - 12s/epoch - 91ms/step
+Epoch 2/100
+135/135 - 10s - loss: 2.3378 - character_accuracy: 0.2593 - sequence_accuracy: 0.0019 - val_loss: 1.8499 - val_character_accuracy: 0.4117 - val_sequence_accuracy: 0.0042 - lr: 0.0010 - 10s/epoch - 73ms/step
+Epoch 3/100
+135/135 - 14s - loss: 1.7106 - character_accuracy: 0.4217 - sequence_accuracy: 0.0148 - val_loss: 1.4154 - val_character_accuracy: 0.5117 - val_sequence_accuracy: 0.0250 - lr: 0.0010 - 14s/epoch - 100ms/step
+Epoch 4/100
+135/135 - 12s - loss: 1.3122 - character_accuracy: 0.5438 - sequence_accuracy: 0.0495 - val_loss: 1.0950 - val_character_accuracy: 0.6225 - val_sequence_accuracy: 0.1042 - lr: 0.0010 - 12s/epoch - 86ms/step
+Epoch 5/100
+135/135 - 14s - loss: 1.0446 - character_accuracy: 0.6322 - sequence_accuracy: 0.1046 - val_loss: 0.8798 - val_character_accuracy: 0.6850 - val_sequence_accuracy: 0.1375 - lr: 0.0010 - 14s/epoch - 103ms/step
+Epoch 6/100
+135/135 - 21s - loss: 0.8810 - character_accuracy: 0.6807 - sequence_accuracy: 0.1546 - val_loss: 0.7587 - val_character_accuracy: 0.7283 - val_sequence_accuracy: 0.2125 - lr: 0.0010 - 21s/epoch - 157ms/step
+Epoch 7/100
+135/135 - 13s - loss: 0.7556 - character_accuracy: 0.7231 - sequence_accuracy: 0.1986 - val_loss: 0.6784 - val_character_accuracy: 0.7475 - val_sequence_accuracy: 0.2125 - lr: 0.0010 - 13s/epoch - 95ms/step
+Epoch 8/100
+135/135 - 15s - loss: 0.6722 - character_accuracy: 0.7530 - sequence_accuracy: 0.2426 - val_loss: 0.6195 - val_character_accuracy: 0.7717 - val_sequence_accuracy: 0.2750 - lr: 0.0010 - 15s/epoch - 108ms/step
+Epoch 9/100
+135/135 - 13s - loss: 0.5919 - character_accuracy: 0.7762 - sequence_accuracy: 0.2856 - val_loss: 0.5494 - val_character_accuracy: 0.7875 - val_sequence_accuracy: 0.2792 - lr: 0.0010 - 13s/epoch - 96ms/step
+Epoch 10/100
+135/135 - 15s - loss: 0.5349 - character_accuracy: 0.7992 - sequence_accuracy: 0.3264 - val_loss: 0.5378 - val_character_accuracy: 0.7850 - val_sequence_accuracy: 0.2833 - lr: 0.0010 - 15s/epoch - 115ms/step
+Epoch 11/100
+135/135 - 12s - loss: 0.5089 - character_accuracy: 0.8056 - sequence_accuracy: 0.3389 - val_loss: 0.4859 - val_character_accuracy: 0.8125 - val_sequence_accuracy: 0.3542 - lr: 0.0010 - 12s/epoch - 91ms/step
+Epoch 12/100
+135/135 - 14s - loss: 0.4622 - character_accuracy: 0.8217 - sequence_accuracy: 0.3778 - val_loss: 0.4720 - val_character_accuracy: 0.8183 - val_sequence_accuracy: 0.3417 - lr: 0.0010 - 14s/epoch - 103ms/step
+Epoch 13/100
+135/135 - 10s - loss: 0.4288 - character_accuracy: 0.8370 - sequence_accuracy: 0.4130 - val_loss: 0.4438 - val_character_accuracy: 0.8250 - val_sequence_accuracy: 0.3792 - lr: 0.0010 - 10s/epoch - 77ms/step
+Epoch 14/100
+135/135 - 10s - loss: 0.4010 - character_accuracy: 0.8473 - sequence_accuracy: 0.4269 - val_loss: 0.4516 - val_character_accuracy: 0.8233 - val_sequence_accuracy: 0.3667 - lr: 0.0010 - 10s/epoch - 71ms/step
+Epoch 15/100
+135/135 - 10s - loss: 0.3731 - character_accuracy: 0.8560 - sequence_accuracy: 0.4574 - val_loss: 0.4079 - val_character_accuracy: 0.8433 - val_sequence_accuracy: 0.4083 - lr: 0.0010 - 10s/epoch - 73ms/step
+Epoch 16/100
+135/135 - 10s - loss: 0.3664 - character_accuracy: 0.8585 - sequence_accuracy: 0.4722 - val_loss: 0.4021 - val_character_accuracy: 0.8475 - val_sequence_accuracy: 0.4250 - lr: 0.0010 - 10s/epoch - 75ms/step
+Epoch 17/100
+135/135 - 10s - loss: 0.3412 - character_accuracy: 0.8668 - sequence_accuracy: 0.4852 - val_loss: 0.4043 - val_character_accuracy: 0.8417 - val_sequence_accuracy: 0.4042 - lr: 0.0010 - 10s/epoch - 71ms/step
+Epoch 18/100
+135/135 - 10s - loss: 0.3290 - character_accuracy: 0.8719 - sequence_accuracy: 0.4986 - val_loss: 0.3974 - val_character_accuracy: 0.8433 - val_sequence_accuracy: 0.4167 - lr: 0.0010 - 10s/epoch - 73ms/step
+Epoch 19/100
+135/135 - 10s - loss: 0.3078 - character_accuracy: 0.8804 - sequence_accuracy: 0.5227 - val_loss: 0.3796 - val_character_accuracy: 0.8375 - val_sequence_accuracy: 0.4125 - lr: 0.0010 - 10s/epoch - 77ms/step
+Epoch 20/100
+135/135 - 11s - loss: 0.2994 - character_accuracy: 0.8824 - sequence_accuracy: 0.5347 - val_loss: 0.4017 - val_character_accuracy: 0.8392 - val_sequence_accuracy: 0.3875 - lr: 0.0010 - 11s/epoch - 81ms/step
+Epoch 21/100
+135/135 - 11s - loss: 0.2799 - character_accuracy: 0.8888 - sequence_accuracy: 0.5519 - val_loss: 0.3671 - val_character_accuracy: 0.8625 - val_sequence_accuracy: 0.4792 - lr: 0.0010 - 11s/epoch - 81ms/step
+Epoch 22/100
+135/135 - 11s - loss: 0.2738 - character_accuracy: 0.8931 - sequence_accuracy: 0.5708 - val_loss: 0.3803 - val_character_accuracy: 0.8433 - val_sequence_accuracy: 0.4208 - lr: 0.0010 - 11s/epoch - 82ms/step
+Epoch 23/100
+135/135 - 13s - loss: 0.2597 - character_accuracy: 0.8982 - sequence_accuracy: 0.5898 - val_loss: 0.3437 - val_character_accuracy: 0.8642 - val_sequence_accuracy: 0.4792 - lr: 0.0010 - 13s/epoch - 96ms/step
+Epoch 24/100
+135/135 - 10s - loss: 0.2492 - character_accuracy: 0.9031 - sequence_accuracy: 0.6060 - val_loss: 0.3239 - val_character_accuracy: 0.8717 - val_sequence_accuracy: 0.4875 - lr: 0.0010 - 10s/epoch - 72ms/step
+Epoch 25/100
+135/135 - 9s - loss: 0.2401 - character_accuracy: 0.9081 - sequence_accuracy: 0.6204 - val_loss: 0.3252 - val_character_accuracy: 0.8650 - val_sequence_accuracy: 0.4750 - lr: 0.0010 - 9s/epoch - 70ms/step
+Epoch 26/100
+135/135 - 10s - loss: 0.2351 - character_accuracy: 0.9055 - sequence_accuracy: 0.6069 - val_loss: 0.3192 - val_character_accuracy: 0.8658 - val_sequence_accuracy: 0.4875 - lr: 0.0010 - 10s/epoch - 72ms/step
+Epoch 27/100
+135/135 - 10s - loss: 0.2162 - character_accuracy: 0.9166 - sequence_accuracy: 0.6519 - val_loss: 0.3164 - val_character_accuracy: 0.8733 - val_sequence_accuracy: 0.4958 - lr: 0.0010 - 10s/epoch - 71ms/step
+Epoch 28/100
+135/135 - 10s - loss: 0.2091 - character_accuracy: 0.9149 - sequence_accuracy: 0.6384 - val_loss: 0.3038 - val_character_accuracy: 0.8767 - val_sequence_accuracy: 0.5042 - lr: 0.0010 - 10s/epoch - 72ms/step
+Epoch 29/100
+135/135 - 9s - loss: 0.2110 - character_accuracy: 0.9188 - sequence_accuracy: 0.6532 - val_loss: 0.3145 - val_character_accuracy: 0.8742 - val_sequence_accuracy: 0.5125 - lr: 0.0010 - 9s/epoch - 67ms/step
+Epoch 30/100
+135/135 - 9s - loss: 0.1997 - character_accuracy: 0.9192 - sequence_accuracy: 0.6569 - val_loss: 0.2936 - val_character_accuracy: 0.8792 - val_sequence_accuracy: 0.4958 - lr: 0.0010 - 9s/epoch - 69ms/step
+Epoch 31/100
+135/135 - 9s - loss: 0.1992 - character_accuracy: 0.9220 - sequence_accuracy: 0.6667 - val_loss: 0.3038 - val_character_accuracy: 0.8817 - val_sequence_accuracy: 0.5375 - lr: 0.0010 - 9s/epoch - 69ms/step
+Epoch 32/100
+135/135 - 9s - loss: 0.1846 - character_accuracy: 0.9250 - sequence_accuracy: 0.6727 - val_loss: 0.3158 - val_character_accuracy: 0.8750 - val_sequence_accuracy: 0.5083 - lr: 0.0010 - 9s/epoch - 68ms/step
+Epoch 33/100
+135/135 - 9s - loss: 0.1785 - character_accuracy: 0.9278 - sequence_accuracy: 0.6833 - val_loss: 0.3034 - val_character_accuracy: 0.8867 - val_sequence_accuracy: 0.5208 - lr: 0.0010 - 9s/epoch - 68ms/step
+Epoch 34/100
+135/135 - 9s - loss: 0.1761 - character_accuracy: 0.9322 - sequence_accuracy: 0.7037 - val_loss: 0.2907 - val_character_accuracy: 0.8900 - val_sequence_accuracy: 0.5583 - lr: 0.0010 - 9s/epoch - 68ms/step
+Epoch 35/100
+135/135 - 9s - loss: 0.1653 - character_accuracy: 0.9349 - sequence_accuracy: 0.7153 - val_loss: 0.3362 - val_character_accuracy: 0.8592 - val_sequence_accuracy: 0.4542 - lr: 0.0010 - 9s/epoch - 69ms/step
+Epoch 36/100
+135/135 - 9s - loss: 0.1605 - character_accuracy: 0.9385 - sequence_accuracy: 0.7208 - val_loss: 0.2855 - val_character_accuracy: 0.8900 - val_sequence_accuracy: 0.5375 - lr: 0.0010 - 9s/epoch - 70ms/step
+Epoch 37/100
+135/135 - 9s - loss: 0.1511 - character_accuracy: 0.9414 - sequence_accuracy: 0.7394 - val_loss: 0.2858 - val_character_accuracy: 0.8900 - val_sequence_accuracy: 0.5583 - lr: 0.0010 - 9s/epoch - 69ms/step
+Epoch 38/100
+135/135 - 9s - loss: 0.1696 - character_accuracy: 0.9319 - sequence_accuracy: 0.6986 - val_loss: 0.3006 - val_character_accuracy: 0.8733 - val_sequence_accuracy: 0.5250 - lr: 0.0010 - 9s/epoch - 67ms/step
+Epoch 39/100
+135/135 - 9s - loss: 0.1555 - character_accuracy: 0.9372 - sequence_accuracy: 0.7236 - val_loss: 0.2993 - val_character_accuracy: 0.8858 - val_sequence_accuracy: 0.5542 - lr: 0.0010 - 9s/epoch - 70ms/step
+Epoch 40/100
+135/135 - 9s - loss: 0.1601 - character_accuracy: 0.9371 - sequence_accuracy: 0.7213 - val_loss: 0.2767 - val_character_accuracy: 0.8808 - val_sequence_accuracy: 0.5583 - lr: 0.0010 - 9s/epoch - 70ms/step
+Epoch 41/100
+135/135 - 9s - loss: 0.1443 - character_accuracy: 0.9453 - sequence_accuracy: 0.7495 - val_loss: 0.2802 - val_character_accuracy: 0.8925 - val_sequence_accuracy: 0.5583 - lr: 0.0010 - 9s/epoch - 70ms/step
+Epoch 42/100
+135/135 - 9s - loss: 0.1349 - character_accuracy: 0.9494 - sequence_accuracy: 0.7713 - val_loss: 0.2798 - val_character_accuracy: 0.8842 - val_sequence_accuracy: 0.5167 - lr: 0.0010 - 9s/epoch - 69ms/step
+Epoch 43/100
+135/135 - 9s - loss: 0.1310 - character_accuracy: 0.9494 - sequence_accuracy: 0.7699 - val_loss: 0.2715 - val_character_accuracy: 0.8883 - val_sequence_accuracy: 0.5500 - lr: 0.0010 - 9s/epoch - 68ms/step
+Epoch 44/100
+135/135 - 9s - loss: 0.1410 - character_accuracy: 0.9460 - sequence_accuracy: 0.7546 - val_loss: 0.2645 - val_character_accuracy: 0.9008 - val_sequence_accuracy: 0.6000 - lr: 0.0010 - 9s/epoch - 69ms/step
+Epoch 45/100
+135/135 - 9s - loss: 0.1270 - character_accuracy: 0.9494 - sequence_accuracy: 0.7694 - val_loss: 0.2785 - val_character_accuracy: 0.8917 - val_sequence_accuracy: 0.5625 - lr: 0.0010 - 9s/epoch - 67ms/step
+Epoch 46/100
+135/135 - 9s - loss: 0.1161 - character_accuracy: 0.9543 - sequence_accuracy: 0.7944 - val_loss: 0.3015 - val_character_accuracy: 0.8800 - val_sequence_accuracy: 0.5000 - lr: 0.0010 - 9s/epoch - 67ms/step
+Epoch 47/100
+135/135 - 9s - loss: 0.1288 - character_accuracy: 0.9494 - sequence_accuracy: 0.7704 - val_loss: 0.2436 - val_character_accuracy: 0.9083 - val_sequence_accuracy: 0.6083 - lr: 0.0010 - 9s/epoch - 69ms/step
+Epoch 48/100
+135/135 - 9s - loss: 0.1200 - character_accuracy: 0.9542 - sequence_accuracy: 0.7898 - val_loss: 0.2864 - val_character_accuracy: 0.9000 - val_sequence_accuracy: 0.5875 - lr: 0.0010 - 9s/epoch - 70ms/step
+Epoch 49/100
+135/135 - 9s - loss: 0.1180 - character_accuracy: 0.9531 - sequence_accuracy: 0.7870 - val_loss: 0.2878 - val_character_accuracy: 0.8992 - val_sequence_accuracy: 0.5667 - lr: 0.0010 - 9s/epoch - 69ms/step
+Epoch 50/100
+135/135 - 10s - loss: 0.1287 - character_accuracy: 0.9486 - sequence_accuracy: 0.7657 - val_loss: 0.2532 - val_character_accuracy: 0.8983 - val_sequence_accuracy: 0.5875 - lr: 0.0010 - 10s/epoch - 71ms/step
+Epoch 51/100
+
+Epoch 51: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+135/135 - 9s - loss: 0.1092 - character_accuracy: 0.9594 - sequence_accuracy: 0.8144 - val_loss: 0.2458 - val_character_accuracy: 0.8967 - val_sequence_accuracy: 0.5667 - lr: 0.0010 - 9s/epoch - 70ms/step
+Epoch 52/100
+135/135 - 10s - loss: 0.0836 - character_accuracy: 0.9683 - sequence_accuracy: 0.8500 - val_loss: 0.2411 - val_character_accuracy: 0.9125 - val_sequence_accuracy: 0.6125 - lr: 5.0000e-04 - 10s/epoch - 71ms/step
+Epoch 53/100
+135/135 - 9s - loss: 0.0753 - character_accuracy: 0.9724 - sequence_accuracy: 0.8671 - val_loss: 0.2554 - val_character_accuracy: 0.8992 - val_sequence_accuracy: 0.5667 - lr: 5.0000e-04 - 9s/epoch - 69ms/step
+Epoch 54/100
+135/135 - 9s - loss: 0.0660 - character_accuracy: 0.9767 - sequence_accuracy: 0.8884 - val_loss: 0.2578 - val_character_accuracy: 0.9042 - val_sequence_accuracy: 0.5917 - lr: 5.0000e-04 - 9s/epoch - 67ms/step
+Epoch 55/100
+135/135 - 9s - loss: 0.0658 - character_accuracy: 0.9761 - sequence_accuracy: 0.8866 - val_loss: 0.2290 - val_character_accuracy: 0.9025 - val_sequence_accuracy: 0.5917 - lr: 5.0000e-04 - 9s/epoch - 69ms/step
+Epoch 56/100
+135/135 - 9s - loss: 0.0716 - character_accuracy: 0.9735 - sequence_accuracy: 0.8745 - val_loss: 0.2628 - val_character_accuracy: 0.9017 - val_sequence_accuracy: 0.5833 - lr: 5.0000e-04 - 9s/epoch - 69ms/step
+Epoch 57/100
+135/135 - 9s - loss: 0.0661 - character_accuracy: 0.9764 - sequence_accuracy: 0.8870 - val_loss: 0.2668 - val_character_accuracy: 0.8983 - val_sequence_accuracy: 0.5792 - lr: 5.0000e-04 - 9s/epoch - 70ms/step
+Epoch 58/100
+135/135 - 10s - loss: 0.0654 - character_accuracy: 0.9771 - sequence_accuracy: 0.8898 - val_loss: 0.2672 - val_character_accuracy: 0.9083 - val_sequence_accuracy: 0.6167 - lr: 5.0000e-04 - 10s/epoch - 71ms/step
+Epoch 59/100
+
+Epoch 59: ReduceLROnPlateau reducing learning rate to 0.0002500000118743628.
+135/135 - 9s - loss: 0.0679 - character_accuracy: 0.9733 - sequence_accuracy: 0.8731 - val_loss: 0.2739 - val_character_accuracy: 0.9117 - val_sequence_accuracy: 0.6292 - lr: 5.0000e-04 - 9s/epoch - 67ms/step
+Epoch 60/100
+135/135 - 9s - loss: 0.0498 - character_accuracy: 0.9844 - sequence_accuracy: 0.9231 - val_loss: 0.2660 - val_character_accuracy: 0.9100 - val_sequence_accuracy: 0.6208 - lr: 2.5000e-04 - 9s/epoch - 68ms/step
+Epoch 61/100
+135/135 - 10s - loss: 0.0485 - character_accuracy: 0.9837 - sequence_accuracy: 0.9204 - val_loss: 0.2740 - val_character_accuracy: 0.9008 - val_sequence_accuracy: 0.5917 - lr: 2.5000e-04 - 10s/epoch - 77ms/step
+Epoch 62/100
+135/135 - 11s - loss: 0.0485 - character_accuracy: 0.9829 - sequence_accuracy: 0.9171 - val_loss: 0.2653 - val_character_accuracy: 0.9067 - val_sequence_accuracy: 0.5958 - lr: 2.5000e-04 - 11s/epoch - 80ms/step
+Epoch 63/100
+
+Epoch 63: ReduceLROnPlateau reducing learning rate to 0.0001250000059371814.
+135/135 - 10s - loss: 0.0479 - character_accuracy: 0.9825 - sequence_accuracy: 0.9144 - val_loss: 0.2616 - val_character_accuracy: 0.9067 - val_sequence_accuracy: 0.6083 - lr: 2.5000e-04 - 10s/epoch - 74ms/step
+Epoch 64/100
+135/135 - 10s - loss: 0.0427 - character_accuracy: 0.9863 - sequence_accuracy: 0.9324 - val_loss: 0.2529 - val_character_accuracy: 0.9092 - val_sequence_accuracy: 0.6125 - lr: 1.2500e-04 - 10s/epoch - 74ms/step
+Epoch 65/100
+135/135 - 10s - loss: 0.0404 - character_accuracy: 0.9871 - sequence_accuracy: 0.9366 - val_loss: 0.2534 - val_character_accuracy: 0.9058 - val_sequence_accuracy: 0.6000 - lr: 1.2500e-04 - 10s/epoch - 75ms/step
+Epoch 66/100
+135/135 - 10s - loss: 0.0397 - character_accuracy: 0.9880 - sequence_accuracy: 0.9407 - val_loss: 0.2538 - val_character_accuracy: 0.9117 - val_sequence_accuracy: 0.6208 - lr: 1.2500e-04 - 10s/epoch - 72ms/step
+Epoch 67/100
+
+Epoch 67: ReduceLROnPlateau reducing learning rate to 6.25000029685907e-05.
+Restoring model weights from the end of the best epoch: 55.
+135/135 - 18s - loss: 0.0385 - character_accuracy: 0.9885 - sequence_accuracy: 0.9440 - val_loss: 0.2656 - val_character_accuracy: 0.9058 - val_sequence_accuracy: 0.6000 - lr: 1.2500e-04 - 18s/epoch - 131ms/step
+Epoch 67: early stopping
+Saved model: /Users/dingstudio/PycharmProjects/VerifyCodeRecognize/models/text_profiles/strong_noise_3k/20261125_230614_157249/length_5/text_recognizer.keras
+Saved vocabulary: /Users/dingstudio/PycharmProjects/VerifyCodeRecognize/models/text_profiles/strong_noise_3k/20261125_230614_157249/length_5/vocab.json
+Validation metrics: {'samples': 240, 'character_accuracy': 0.9025, 'sequence_accuracy': 0.5916666666666667}
+Independent test metrics: {'samples': 600, 'character_accuracy': 0.8963333333333333, 'sequence_accuracy': 0.58}
+Saved metrics: /Users/dingstudio/PycharmProjects/VerifyCodeRecognize/models/text_profiles/strong_noise_3k/20261125_230614_157249/length_5/metrics.json
+Saved profile manifest: /Users/dingstudio/PycharmProjects/VerifyCodeRecognize/models/text_profiles/strong_noise_3k/profile.json
+Length 5 model: models/text_profiles/strong_noise_3k/20261125_230614_157249/length_5/text_recognizer.keras (CLI vocab: models/text_profiles/strong_noise_3k/20261125_230614_157249/length_5/vocab.json)

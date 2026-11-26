@@ -1,8 +1,21 @@
 {
-  "alphabet": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+  "alphabet": "2345678ABCDEFGHJKLMNPQRSTUVWXYZ",
   "text_length": 5,
   "image_width": 320,
   "image_height": 112,
-  "training_samples": 424,
-  "validation_samples": 106
+  "training_samples": 2160,
+  "validation_samples": 240,
+  "test_samples": 600,
+  "test_kind": "external_labels_csv",
+  "seed": 36,
+  "architecture": "ensemble",
+  "ensemble_models": [
+    "models/text_profiles/strong_noise_3k/20261125_230614_157249/length_5/text_recognizer.keras",
+    "models/text_profiles/strong_noise_exact3k/20261126_000449_036079/length_5/text_recognizer.keras"
+  ],
+  "ensemble_evaluation": {
+    "samples": 600,
+    "character_accuracy": 0.911,
+    "sequence_accuracy": 0.625
+  }
 }

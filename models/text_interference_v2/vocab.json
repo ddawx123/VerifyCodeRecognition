@@ -1,0 +1,10 @@
+{
+  "alphabet": "2345678ABCDEFGHJKLMNPQRSTUVWXYZ",
+  "text_length": 5,
+  "image_width": 320,
+  "image_height": 112,
+  "training_samples": 1124,
+  "validation_samples": 100,
+  "validation_kind": "refreshed_interference_tuning_split",
+  "seed": 31
+}
